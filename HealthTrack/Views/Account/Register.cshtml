@@ -1,0 +1,426 @@
+﻿
+@model HealthTrack.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-8">
+
+    <div class="absolute inset-0">
+
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=85"
+             alt=""
+             class="w-full h-full object-cover" />
+
+        <!-- Dark zinc overlay -->
+        <div class="absolute inset-0 bg-zinc-950/80"></div>
+
+        <!-- Red/black atmosphere -->
+        <div class="absolute inset-0 bg-gradient-to-br from-red-950/60 via-zinc-950/70 to-black/90"></div>
+
+    </div>
+
+
+
+    <div class="relative z-10 w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2">
+
+
+
+
+            <div class="relative hidden overflow-hidden bg-zinc-950 md:flex">
+
+                <!-- Panel Overlay -->
+                <div class="absolute inset-0 bg-black/35"></div>
+
+                <!-- Red Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-red-950/50 via-black/30 to-black/80"></div>
+
+
+                <!-- Panel Content -->
+                <div class="relative z-10 flex w-full flex-col justify-between p-12">
+
+
+                    <!-- Logo -->
+                    <div>
+
+                        <div class="flex items-center gap-3">
+
+                            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-600/30">
+
+                                <i data-lucide="activity"
+                                   class="h-6 w-6 text-white">
+                                </i>
+
+                            </div>
+
+                            <div>
+
+                                <h1 class="text-xl font-bold tracking-tight text-white">
+                                    HealthTrack
+                                </h1>
+
+                                <p class="text-xs text-gray-300">
+                                    Health & Fitness Management
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Main Message -->
+                    <div class="max-w-md">
+
+
+
+
+                        <h2 class="text-4xl font-bold leading-tight tracking-tight text-white">
+
+                            Take control of your
+
+                            <span class="text-red-500">
+                                health journey.
+                            </span>
+
+                        </h2>
+
+
+                        <p class="mt-5 leading-7 text-gray-300">
+
+                            Manage workouts, nutrition, appointments and
+                            progress all in one place.
+
+                        </p>
+
+
+                        <!-- Features -->
+                        <div class="mt-8 space-y-4">
+
+
+                            <!-- Workout -->
+                            <div class="flex items-center gap-3 text-sm text-gray-200">
+
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
+
+                                    <i data-lucide="dumbbell"
+                                       class="h-4 w-4 text-red-400">
+                                    </i>
+
+                                </div>
+
+                                Personalized workout plans
+
+                            </div>
+
+
+                            <!-- Nutrition -->
+                            <div class="flex items-center gap-3 text-sm text-gray-200">
+
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
+
+                                    <i data-lucide="utensils"
+                                       class="h-4 w-4 text-yellow-400">
+                                    </i>
+
+                                </div>
+
+                                Nutrition and diet management
+
+                            </div>
+
+
+                            <!-- Progress -->
+                            <div class="flex items-center gap-3 text-sm text-gray-200">
+
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
+
+                                    <i data-lucide="trending-up"
+                                       class="h-4 w-4 text-red-400">
+                                    </i>
+
+                                </div>
+
+                                Track your progress
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Copyright -->
+                    <p class="text-xs text-gray-400">
+
+                        © @DateTime.Now.Year HealthTrack.
+                        All rights reserved.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="p-8 sm:p-12">
+
+                <div class="max-w-md mx-auto">
+
+
+                    <!-- Header -->
+
+                    <div class="mb-8">
+
+                        <p class="text-sm font-semibold text-red-600 uppercase tracking-wide">
+                            Create account
+                        </p>
+
+                        <h2 class="mt-2 text-3xl font-black text-zinc-950">
+                            Join HealthTrack
+                        </h2>
+
+                        <p class="mt-2 text-zinc-500">
+                            Create your client account to get started.
+                        </p>
+
+                    </div>
+
+
+             
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="mb-6 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                    </div>
+
+
+
+                    <form asp-controller="Account"
+                          asp-action="Register"
+                          method="post"
+                          class="space-y-5">
+
+                        @Html.AntiForgeryToken()
+
+
+             
+
+                        <div>
+
+                            <label asp-for="FullName"
+                                   class="block text-sm font-semibold text-zinc-800 mb-2">
+                            </label>
+
+                            <div class="relative">
+
+                                <i data-lucide="user"
+                                   class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400">
+                                </i>
+
+                                <input asp-for="FullName"
+                                       autocomplete="name"
+                                       class="w-full rounded-xl border border-zinc-300 bg-white pl-12 pr-4 py-3.5 text-zinc-900 outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                       placeholder="John Doe" />
+
+                            </div>
+
+                            <span asp-validation-for="FullName"
+                                  class="mt-1 block text-sm text-red-600">
+                            </span>
+
+                        </div>
+
+
+                   
+
+                        <div>
+
+                            <label asp-for="Email"
+                                   class="block text-sm font-semibold text-zinc-800 mb-2">
+                            </label>
+
+                            <div class="relative">
+
+                                <i data-lucide="mail"
+                                   class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400">
+                                </i>
+
+                                <input asp-for="Email"
+                                       autocomplete="email"
+                                       class="w-full rounded-xl border border-zinc-300 bg-white pl-12 pr-4 py-3.5 text-zinc-900 outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                       placeholder="you@example.com" />
+
+                            </div>
+
+                            <span asp-validation-for="Email"
+                                  class="mt-1 block text-sm text-red-600">
+                            </span>
+
+                        </div>
+
+
+                  
+
+                        <div>
+
+                            <label asp-for="Password"
+                                   class="block text-sm font-semibold text-zinc-800 mb-2">
+                            </label>
+
+                            <div class="relative">
+
+                                <i data-lucide="lock"
+                                   class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400">
+                                </i>
+
+                                <input asp-for="Password"
+                                       id="password"
+                                       autocomplete="new-password"
+                                       class="w-full rounded-xl border border-zinc-300 bg-white pl-12 pr-12 py-3.5 text-zinc-900 outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                       placeholder="Create a password" />
+
+                                <button type="button"
+                                        onclick="togglePassword('password', 'passwordIcon')"
+                                        class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700">
+
+                                    <i id="passwordIcon"
+                                       data-lucide="eye"
+                                       class="w-5 h-5">
+                                    </i>
+
+                                </button>
+
+                            </div>
+
+                            <p class="mt-2 text-xs text-zinc-500">
+                                Minimum 6 characters with uppercase, lowercase and a number.
+                            </p>
+
+                            <span asp-validation-for="Password"
+                                  class="mt-1 block text-sm text-red-600">
+                            </span>
+
+                        </div>
+
+
+                        <div>
+
+                            <label asp-for="ConfirmPassword"
+                                   class="block text-sm font-semibold text-zinc-800 mb-2">
+                            </label>
+
+                            <div class="relative">
+
+                                <i data-lucide="lock-keyhole"
+                                   class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400">
+                                </i>
+
+                                <input asp-for="ConfirmPassword"
+                                       id="confirmPassword"
+                                       autocomplete="new-password"
+                                       class="w-full rounded-xl border border-zinc-300 bg-white pl-12 pr-12 py-3.5 text-zinc-900 outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                       placeholder="Confirm your password" />
+
+                                <button type="button"
+                                        onclick="togglePassword('confirmPassword', 'confirmPasswordIcon')"
+                                        class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700">
+
+                                    <i id="confirmPasswordIcon"
+                                       data-lucide="eye"
+                                       class="w-5 h-5">
+                                    </i>
+
+                                </button>
+
+                            </div>
+
+                            <span asp-validation-for="ConfirmPassword"
+                                  class="mt-1 block text-sm text-red-600">
+                            </span>
+
+                        </div>
+
+
+
+                        <button type="submit"
+                                class="w-full flex items-center justify-center gap-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold py-3.5 transition shadow-lg shadow-yellow-400/20">
+
+                            <i data-lucide="user-plus"
+                               class="w-5 h-5">
+                            </i>
+
+                            Create account
+
+                        </button>
+
+                    </form>
+
+
+                    <div class="mt-8 text-center text-sm text-zinc-500">
+
+                        Already have an account?
+
+                        <a asp-controller="Account"
+                           asp-action="Login"
+                           class="font-semibold text-red-600 hover:text-red-700">
+
+                            Sign in
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        function togglePassword(inputId, iconId) {
+
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (!input || !icon) {
+                return;
+            }
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.setAttribute(
+                    "data-lucide",
+                    "eye-off"
+                );
+
+            } else {
+
+                input.type = "password";
+
+                icon.setAttribute(
+                    "data-lucide",
+                    "eye"
+                );
+            }
+
+            lucide.createIcons();
+        }
+
+    </script>
+}
