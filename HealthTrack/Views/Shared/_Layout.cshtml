@@ -1,10 +1,18 @@
 ﻿<!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>@ViewData["Title"] - HealthTrack</title>
+
+
+    <!-- =========================================
+         TAILWIND
+    ========================================== -->
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -13,13 +21,9 @@
             theme: {
                 extend: {
                     colors: {
-                        health: {
-                            50: '#f0fdf9',
-                            100: '#ccfbef',
-                            500: '#14b8a6',
-                            600: '#0d9488',
-                            700: '#0f766e',
-                            800: '#115e59'
+                        brand: {
+                            red: '#ef4444',
+                            yellow: '#facc15'
                         }
                     }
                 }
@@ -27,22 +31,54 @@
         }
     </script>
 
+
+    <!-- =========================================
+         FONTS
+    ========================================== -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet" />
 
+
+    <!-- =========================================
+         LUCIDE
+    ========================================== -->
+
     <script src="https://unpkg.com/lucide@latest"></script>
 
+
+    <!-- =========================================
+         GLOBAL STYLES
+    ========================================== -->
+
     <style>
+
         html,
         body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
             font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #f4f4f5;
+        }
+
+        html {
+            background: #000000;
         }
 
         body {
-            background: #f8fafc;
+            min-height: 100vh;
+            background: #000000;
         }
+
+
+        /* =====================================
+               SCROLLBAR
+            ====================================== */
 
         ::-webkit-scrollbar {
             width: 7px;
@@ -50,81 +86,191 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: transparent;
+            background: #000000;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #27272a;
             border-radius: 999px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            ::-webkit-scrollbar-thumb:hover {
+                background: #3f3f46;
+            }
+
+
+        /* Firefox */
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #27272a #000000;
         }
+
+
+        /* =====================================
+               TEXT SELECTION
+            ====================================== */
+
+        ::selection {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
     </style>
 
+
     @RenderSection("Styles", required: false)
+
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-900">
+<body class="min-h-screen bg-black text-zinc-100">
 
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <div class="flex min-h-screen">
+        <!-- ================================================= AUTHENTICATED APPLICATION ================================================== -->
 
-            <!-- Mobile overlay -->
+        <div class="min-h-screen bg-black">
+
+
+            <!-- =============================================
+                 MOBILE SIDEBAR OVERLAY
+            ============================================== -->
+
             <div id="sidebar-overlay"
-                 class="fixed inset-0 z-40 hidden bg-slate-900/50 lg:hidden"
+                 class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-[2px] lg:hidden"
                  onclick="closeSidebar()">
             </div>
 
-            <!-- Sidebar -->
+
+            <!-- =============================================
+                 FIXED SIDEBAR
+            ============================================== -->
+
             <aside id="sidebar"
-                   class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0">
+                   class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-zinc-800/80 bg-black transition-transform duration-200 ease-out lg:translate-x-0">
 
                 @await Html.PartialAsync("_Sidebar")
 
             </aside>
 
-            <!-- Main area -->
-            <div class="flex min-w-0 flex-1 flex-col">
 
+            <!-- =============================================
+                 MAIN APPLICATION AREA
+
+                 Sidebar width:
+                 w-64 = 16rem = 256px
+
+                 Therefore:
+                 lg:ml-64 = 256px
+            ============================================== -->
+
+            <div class="min-h-screen bg-black lg:ml-64">
+
+
+                <!-- =========================================
+                     HEADER
+                ========================================== -->
                 @await Html.PartialAsync("_Header")
 
-                <main class="flex-1 p-4 sm:p-6 lg:p-8">
-                    <div class="mx-auto max-w-[1600px]">
+
+                <!-- =========================================
+                     PAGE CONTENT
+                ========================================== -->
+
+                <main class="min-h-[calc(100vh-72px)] bg-black p-4 sm:p-6 lg:p-8">
+
+                    <div class="mx-auto w-full max-w-[1600px]">
+
                         @RenderBody()
+
                     </div>
+
                 </main>
 
+
             </div>
+
         </div>
     }
     else
     {
-        @RenderBody()
+        <!-- Public pages such as Login / Register -->
+
+        <main class="min-h-screen bg-black">
+
+            @RenderBody()
+
+        </main>
     }
 
+
+    <!-- =================================
+         GLOBAL JAVASCRIPT
+    ================================== -->
+
     <script>
+
         lucide.createIcons();
 
+
         function openSidebar() {
+
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
+
+            if (!sidebar || !overlay) {
+                return;
+            }
 
             sidebar.classList.remove('-translate-x-full');
             overlay.classList.remove('hidden');
+
+            document.body.classList.add('overflow-hidden');
         }
 
+
         function closeSidebar() {
+
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
 
+            if (!sidebar || !overlay) {
+                return;
+            }
+
             sidebar.classList.add('-translate-x-full');
             overlay.classList.add('hidden');
+
+            document.body.classList.remove('overflow-hidden');
         }
+
+
+        /* Close mobile sidebar when resizing to desktop */
+
+        window.addEventListener('resize', function () {
+
+            if (window.innerWidth >= 1024) {
+
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+
+                if (sidebar && overlay) {
+
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.add('hidden');
+
+                    document.body.classList.remove('overflow-hidden');
+                }
+            }
+
+        });
+
     </script>
 
+
     @await RenderSectionAsync("Scripts", required: false)
+
+
 </body>
+
 </html>

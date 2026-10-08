@@ -1,35 +1,51 @@
 ﻿@{
     var fullName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
-                   ?? User.Identity?.Name
-                   ?? "User";
+    ?? User.Identity?.Name
+    ?? "User";
 
-    var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                            .FirstOrDefault()
-                   ?? "User";
+
+var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .FirstOrDefault()
+               ?? "User";
 
     var role =
         User.IsInRole("Admin") ? "Administrator" :
         User.IsInRole("Trainer") ? "Trainer" :
         "Client";
+
+
 }
 
-<header class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+<header class="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-zinc-800/80 bg-black/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+
 
     <!-- Left -->
     <div class="flex items-center gap-4">
 
+        <!-- Mobile menu -->
         <button type="button"
                 onclick="openSidebar()"
-                class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden">
+                aria-label="Open navigation"
+                class="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-900 hover:text-white lg:hidden">
 
-            <i data-lucide="menu" class="h-5 w-5"></i>
+            <i data-lucide="menu" class="h-[18px] w-[18px]"></i>
+
         </button>
 
+
+        <!-- Welcome -->
         <div class="hidden sm:block">
-            <p class="text-sm font-medium text-slate-500">
+
+            <p class="text-[13px] font-medium text-zinc-500">
+
                 Welcome back,
-                <span class="font-semibold text-slate-900">@firstName</span>
+
+                <span class="font-semibold text-zinc-200">
+                    @firstName
+                </span>
+
             </p>
+
         </div>
 
     </div>
@@ -38,43 +54,66 @@
     <!-- Right -->
     <div class="flex items-center gap-2 sm:gap-4">
 
+
         <!-- Notifications -->
+
         <a asp-controller="Notifications"
            asp-action="Index"
-           class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+           aria-label="Notifications"
+           class="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-900 hover:text-white">
 
-            <i data-lucide="bell" class="h-5 w-5"></i>
+            <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
 
-            <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-health-500 ring-2 ring-white"></span>
+            <!-- Notification indicator -->
+            <span class="absolute right-[7px] top-[7px] h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-black">
+            </span>
+
         </a>
 
 
         <!-- Divider -->
-        <div class="hidden h-8 w-px bg-slate-200 sm:block"></div>
+
+        <div class="hidden h-7 w-px bg-zinc-800 sm:block"></div>
 
 
         <!-- User -->
+
         <div class="flex items-center gap-3">
 
-            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-health-100 text-sm font-bold text-health-700">
+
+            <!-- Avatar -->
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-900 text-[13px] font-bold text-zinc-200 ring-1 ring-zinc-800">
+
                 @firstName.Substring(0, 1).ToUpper()
+
             </div>
 
+
+            <!-- User information -->
+
             <div class="hidden text-right sm:block">
-                <p class="text-sm font-semibold text-slate-900">
+
+                <p class="text-[13px] font-semibold leading-5 text-zinc-100">
                     @fullName
                 </p>
 
-                <p class="text-xs text-slate-500">
+                <p class="text-[11px] font-medium text-zinc-500">
                     @role
                 </p>
+
             </div>
 
+
+            <!-- Chevron -->
+
             <i data-lucide="chevron-down"
-               class="hidden h-4 w-4 text-slate-400 sm:block">
+               class="hidden h-4 w-4 text-zinc-600 sm:block">
             </i>
 
         </div>
 
     </div>
+
+
 </header>
