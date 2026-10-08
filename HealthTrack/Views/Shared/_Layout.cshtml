@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - HealthTrack</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        health: {
+                            50: '#f0fdf9',
+                            100: '#ccfbef',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        html,
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+
+    @RenderSection("Styles", required: false)
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="flex min-h-screen">
+
+            <!-- Mobile overlay -->
+            <div id="sidebar-overlay"
+                 class="fixed inset-0 z-40 hidden bg-slate-900/50 lg:hidden"
+                 onclick="closeSidebar()">
+            </div>
+
+            <!-- Sidebar -->
+            <aside id="sidebar"
+                   class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0">
+
+                @await Html.PartialAsync("_Sidebar")
+
+            </aside>
+
+            <!-- Main area -->
+            <div class="flex min-w-0 flex-1 flex-col">
+
+                @await Html.PartialAsync("_Header")
+
+                <main class="flex-1 p-4 sm:p-6 lg:p-8">
+                    <div class="mx-auto max-w-[1600px]">
+                        @RenderBody()
+                    </div>
+                </main>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script>
+        lucide.createIcons();
+
+        function openSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            sidebar.classList.remove('-translate-x-full');
+            overlay.classList.remove('hidden');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

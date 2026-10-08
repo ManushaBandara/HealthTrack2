@@ -1,0 +1,302 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    bool IsActive(string controllerName, string? actionName = null)
+    {
+        if (!string.Equals(controller, controllerName, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (actionName == null)
+            return true;
+
+        return string.Equals(action, actionName, StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+<!-- Logo -->
+<div class="flex h-20 items-center border-b border-slate-100 px-6">
+    <a asp-controller="Dashboard"
+       asp-action="Index"
+       class="flex items-center gap-3">
+
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-health-600 text-white shadow-sm">
+            <i data-lucide="heart-pulse" class="h-5 w-5"></i>
+        </div>
+
+        <div>
+            <div class="text-lg font-bold tracking-tight text-slate-900">
+                HealthTrack
+            </div>
+
+            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                Health & Fitness
+            </div>
+        </div>
+    </a>
+</div>
+
+
+<!-- Navigation -->
+<nav class="flex-1 overflow-y-auto px-4 py-6">
+
+    @if (User.IsInRole("Client"))
+    {
+        <p class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            My Health
+        </p>
+
+        <div class="space-y-1">
+
+            <a asp-controller="Dashboard"
+               asp-action="Client"
+               class="@(IsActive("Dashboard", "Client")
+                                  ? "bg-health-50 text-health-700"
+                                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="layout-dashboard" class="h-[18px] w-[18px]"></i>
+                Dashboard
+            </a>
+
+            <a asp-controller="Workouts"
+               asp-action="Index"
+               class="@(IsActive("Workouts")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="dumbbell" class="h-[18px] w-[18px]"></i>
+                My Workouts
+            </a>
+
+            <a asp-controller="Diet"
+               asp-action="Index"
+               class="@(IsActive("Diet")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="apple" class="h-[18px] w-[18px]"></i>
+                My Diet
+            </a>
+
+            <a asp-controller="Appointments"
+               asp-action="Index"
+               class="@(IsActive("Appointments")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="calendar-days" class="h-[18px] w-[18px]"></i>
+                Appointments
+            </a>
+
+            <a asp-controller="Progress"
+               asp-action="Index"
+               class="@(IsActive("Progress")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="chart-no-axes-combined" class="h-[18px] w-[18px]"></i>
+                Progress
+            </a>
+
+            <a asp-controller="Notifications"
+               asp-action="Index"
+               class="@(IsActive("Notifications")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
+                Notifications
+            </a>
+
+        </div>
+        }
+
+    @if (User.IsInRole("Trainer"))
+    {
+        <p class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Trainer
+        </p>
+
+        <div class="space-y-1">
+
+            <a asp-controller="Dashboard"
+               asp-action="Trainer"
+               class="@(IsActive("Dashboard", "Trainer")
+                                  ? "bg-health-50 text-health-700"
+                                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="layout-dashboard" class="h-[18px] w-[18px]"></i>
+                Dashboard
+            </a>
+
+            <a asp-controller="Clients"
+               asp-action="Index"
+               class="@(IsActive("Clients")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="users" class="h-[18px] w-[18px]"></i>
+                My Clients
+            </a>
+
+            <a asp-controller="WorkoutPlans"
+               asp-action="Index"
+               class="@(IsActive("WorkoutPlans")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="dumbbell" class="h-[18px] w-[18px]"></i>
+                Workout Plans
+            </a>
+
+            <a asp-controller="DietPlans"
+               asp-action="Index"
+               class="@(IsActive("DietPlans")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="salad" class="h-[18px] w-[18px]"></i>
+                Diet Plans
+            </a>
+
+            <a asp-controller="Appointments"
+               asp-action="Index"
+               class="@(IsActive("Appointments")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="calendar-days" class="h-[18px] w-[18px]"></i>
+                Appointments
+            </a>
+
+            <a asp-controller="Reports"
+               asp-action="Index"
+               class="@(IsActive("Reports")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="file-chart-column" class="h-[18px] w-[18px]"></i>
+                Reports
+            </a>
+
+        </div>
+        }
+
+    @if (User.IsInRole("Admin"))
+    {
+        <p class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Administration
+        </p>
+
+        <div class="space-y-1">
+
+            <a asp-controller="Dashboard"
+               asp-action="Admin"
+               class="@(IsActive("Dashboard", "Admin")
+                                  ? "bg-health-50 text-health-700"
+                                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="layout-dashboard" class="h-[18px] w-[18px]"></i>
+                Dashboard
+            </a>
+
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="@(IsActive("Users")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="users" class="h-[18px] w-[18px]"></i>
+                Users
+            </a>
+
+            <a asp-controller="Trainers"
+               asp-action="Index"
+               class="@(IsActive("Trainers")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="person-standing" class="h-[18px] w-[18px]"></i>
+                Trainers
+            </a>
+
+            <a asp-controller="Clients"
+               asp-action="Index"
+               class="@(IsActive("Clients")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="users-round" class="h-[18px] w-[18px]"></i>
+                Clients
+            </a>
+
+            <a asp-controller="Appointments"
+               asp-action="Index"
+               class="@(IsActive("Appointments")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="calendar-days" class="h-[18px] w-[18px]"></i>
+                Appointments
+            </a>
+
+            <a asp-controller="Reports"
+               asp-action="Index"
+               class="@(IsActive("Reports")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="bar-chart-3" class="h-[18px] w-[18px]"></i>
+                Reports
+            </a>
+
+            <a asp-controller="SystemActivity"
+               asp-action="Index"
+               class="@(IsActive("SystemActivity")
+                              ? "bg-health-50 text-health-700"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                   flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+
+                <i data-lucide="activity" class="h-[18px] w-[18px]"></i>
+                System Activity
+            </a>
+
+        </div>
+        }
+
+</nav>
+
+
+<!-- Bottom -->
+<form asp-controller="Account"
+      asp-action="Logout"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <button type="submit"
+            class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-600 transition hover:bg-red-50 hover:text-red-600">
+
+        <i data-lucide="log-out" class="h-5 w-5"></i>
+
+        <span>Sign out</span>
+    </button>
+</form>

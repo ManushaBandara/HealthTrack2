@@ -1,0 +1,80 @@
+﻿@{
+    var fullName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
+                   ?? User.Identity?.Name
+                   ?? "User";
+
+    var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .FirstOrDefault()
+                   ?? "User";
+
+    var role =
+        User.IsInRole("Admin") ? "Administrator" :
+        User.IsInRole("Trainer") ? "Trainer" :
+        "Client";
+}
+
+<header class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+
+    <!-- Left -->
+    <div class="flex items-center gap-4">
+
+        <button type="button"
+                onclick="openSidebar()"
+                class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden">
+
+            <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+
+        <div class="hidden sm:block">
+            <p class="text-sm font-medium text-slate-500">
+                Welcome back,
+                <span class="font-semibold text-slate-900">@firstName</span>
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Right -->
+    <div class="flex items-center gap-2 sm:gap-4">
+
+        <!-- Notifications -->
+        <a asp-controller="Notifications"
+           asp-action="Index"
+           class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+
+            <i data-lucide="bell" class="h-5 w-5"></i>
+
+            <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-health-500 ring-2 ring-white"></span>
+        </a>
+
+
+        <!-- Divider -->
+        <div class="hidden h-8 w-px bg-slate-200 sm:block"></div>
+
+
+        <!-- User -->
+        <div class="flex items-center gap-3">
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-health-100 text-sm font-bold text-health-700">
+                @firstName.Substring(0, 1).ToUpper()
+            </div>
+
+            <div class="hidden text-right sm:block">
+                <p class="text-sm font-semibold text-slate-900">
+                    @fullName
+                </p>
+
+                <p class="text-xs text-slate-500">
+                    @role
+                </p>
+            </div>
+
+            <i data-lucide="chevron-down"
+               class="hidden h-4 w-4 text-slate-400 sm:block">
+            </i>
+
+        </div>
+
+    </div>
+</header>

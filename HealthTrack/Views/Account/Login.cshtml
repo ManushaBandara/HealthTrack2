@@ -1,0 +1,433 @@
+﻿
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = "_Layout";
+}
+
+<div class="relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-8">
+
+  
+
+    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=85"
+         alt=""
+         aria-hidden="true"
+         class="absolute inset-0 h-full w-full object-cover" />
+
+
+    <div class="absolute inset-0 bg-zinc-950/80"></div>
+
+    <div class="absolute inset-0 bg-gradient-to-br from-red-950/30 via-zinc-950/40 to-black/80"></div>
+
+
+
+    <div class="relative z-10 w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-black/50">
+
+        <div class="grid min-h-[620px] md:grid-cols-2">
+
+
+
+            <div class="relative hidden overflow-hidden bg-zinc-950 md:flex">
+
+                <!-- Panel Overlay -->
+                <div class="absolute inset-0 bg-black/35"></div>
+
+                <!-- Red Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-red-950/50 via-black/30 to-black/80"></div>
+
+
+                <!-- Panel Content -->
+                <div class="relative z-10 flex w-full flex-col justify-between p-12">
+
+
+                    <!-- Logo -->
+                    <div>
+
+                        <div class="flex items-center gap-3">
+
+                            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-600/30">
+
+                                <i data-lucide="activity"
+                                   class="h-6 w-6 text-white">
+                                </i>
+
+                            </div>
+
+                            <div>
+
+                                <h1 class="text-xl font-bold tracking-tight text-white">
+                                    HealthTrack
+                                </h1>
+
+                                <p class="text-xs text-gray-300">
+                                    Health & Fitness Management
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Main Message -->
+                    <div class="max-w-md">
+
+                       
+
+
+                        <h2 class="text-4xl font-bold leading-tight tracking-tight text-white">
+
+                            Take control of your
+
+                            <span class="text-red-500">
+                                health journey.
+                            </span>
+
+                        </h2>
+
+
+                        <p class="mt-5 leading-7 text-gray-300">
+
+                            Manage workouts, nutrition, appointments and
+                            progress all in one place.
+
+                        </p>
+
+
+                        <!-- Features -->
+                        <div class="mt-8 space-y-4">
+
+
+                            <!-- Workout -->
+                            <div class="flex items-center gap-3 text-sm text-gray-200">
+
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
+
+                                    <i data-lucide="dumbbell"
+                                       class="h-4 w-4 text-red-400">
+                                    </i>
+
+                                </div>
+
+                                Personalized workout plans
+
+                            </div>
+
+
+                            <!-- Nutrition -->
+                            <div class="flex items-center gap-3 text-sm text-gray-200">
+
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
+
+                                    <i data-lucide="utensils"
+                                       class="h-4 w-4 text-yellow-400">
+                                    </i>
+
+                                </div>
+
+                                Nutrition and diet management
+
+                            </div>
+
+
+                            <!-- Progress -->
+                            <div class="flex items-center gap-3 text-sm text-gray-200">
+
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
+
+                                    <i data-lucide="trending-up"
+                                       class="h-4 w-4 text-red-400">
+                                    </i>
+
+                                </div>
+
+                                Track your progress
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Copyright -->
+                    <p class="text-xs text-gray-400">
+
+                        © @DateTime.Now.Year HealthTrack.
+                        All rights reserved.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+          
+
+            <div class="flex items-center justify-center bg-white px-6 py-12 sm:px-10 lg:px-14">
+
+                <div class="w-full max-w-md">
+
+
+                    <!-- Mobile Logo -->
+                    <div class="mb-10 flex items-center gap-3 md:hidden">
+
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600">
+
+                            <i data-lucide="activity"
+                               class="h-5 w-5 text-white">
+                            </i>
+
+                        </div>
+
+                        <div>
+
+                            <h1 class="font-bold text-gray-900">
+                                HealthTrack
+                            </h1>
+
+                            <p class="text-xs text-gray-500">
+                                Health & Fitness Management
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Heading -->
+                    <div class="mb-8">
+
+                        <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-red-600">
+                            Welcome back
+                        </p>
+
+                        <h2 class="text-3xl font-bold tracking-tight text-gray-900">
+                            Sign in to your account
+                        </h2>
+
+                        <p class="mt-2 text-sm text-gray-500">
+                            Enter your details to continue to HealthTrack.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Validation -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    </div>
+
+
+                    <!-- Login Form -->
+                    <form asp-controller="Account"
+                          asp-action="Login"
+                          method="post"
+                          class="space-y-5">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="returnUrl"
+                               value="@ViewData["ReturnUrl"]" />
+
+
+           
+
+                        <div>
+
+                            <label for="email"
+                                   class="mb-2 block text-sm font-semibold text-gray-700">
+
+                                Email address
+
+                            </label>
+
+
+                            <div class="relative">
+
+                                <i data-lucide="mail"
+                                   class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400">
+                                </i>
+
+
+                                <input id="email"
+                                       name="email"
+                                       type="email"
+                                       autocomplete="email"
+                                       required
+                                       placeholder="you@example.com"
+                                       class="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10" />
+
+                            </div>
+
+
+                            <span class="mt-1 block text-xs text-red-600"
+                                  data-valmsg-for="email">
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <div class="mb-2 flex items-center justify-between">
+
+                                <label for="password"
+                                       class="block text-sm font-semibold text-gray-700">
+
+                                    Password
+
+                                </label>
+
+
+                              
+
+                            </div>
+
+
+                            <div class="relative">
+
+                                <i data-lucide="lock"
+                                   class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400">
+                                </i>
+
+
+                                <input id="password"
+                                       name="password"
+                                       type="password"
+                                       autocomplete="current-password"
+                                       required
+                                       placeholder="Enter your password"
+                                       class="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10" />
+
+
+                                <button type="button"
+                                        onclick="togglePassword()"
+                                        class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-700"
+                                        aria-label="Show password">
+
+                                    <i id="passwordIcon"
+                                       data-lucide="eye"
+                                       class="h-5 w-5">
+                                    </i>
+
+                                </button>
+
+                            </div>
+
+
+                            <span class="mt-1 block text-xs text-red-600"
+                                  data-valmsg-for="password">
+                            </span>
+
+                        </div>
+
+
+           
+
+                        <div class="flex items-center">
+
+                            <label class="flex cursor-pointer items-center gap-3 text-sm text-gray-600">
+
+                                <input name="rememberMe"
+                                       type="checkbox"
+                                       value="true"
+                                       class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" />
+
+                                <span>
+                                    Remember me
+                                </span>
+
+                            </label>
+
+                        </div>
+
+
+       
+                        <button type="submit"
+                                class="group flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3.5 text-sm font-bold text-black shadow-lg shadow-yellow-400/20 transition hover:bg-yellow-300 hover:shadow-xl hover:shadow-yellow-400/25 focus:outline-none focus:ring-4 focus:ring-yellow-400/30">
+
+                            <span>
+                                Sign in
+                            </span>
+
+                            <i data-lucide="arrow-right"
+                               class="h-4 w-4 transition-transform group-hover:translate-x-1">
+                            </i>
+
+                        </button>
+
+                    </form>
+
+
+                    <div class="mt-8 border-t border-gray-100 pt-6 text-center">
+
+                        <p class="text-sm text-gray-500">
+
+                            Don't have an account?
+
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="font-bold text-red-600 transition hover:text-red-700">
+
+                                Create an account
+
+                            </a>
+
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="mt-6 flex items-center justify-center gap-2 text-xs text-gray-400">
+
+                        <i data-lucide="shield-check"
+                           class="h-4 w-4">
+                        </i>
+
+                        Secure authentication powered by HealthTrack
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        function togglePassword() {
+
+            const password = document.getElementById("password");
+            const icon = document.getElementById("passwordIcon");
+
+            if (password.type === "password") {
+
+                password.type = "text";
+
+                icon.setAttribute("data-lucide", "eye-off");
+
+            } else {
+
+                password.type = "password";
+
+                icon.setAttribute("data-lucide", "eye");
+
+            }
+
+            lucide.createIcons();
+        }
+
+    </script>
+
+}

@@ -1,0 +1,14 @@
+﻿@if (User.Identity?.IsAuthenticated == true)
+{
+    <span class="text-sm text-slate-600">
+        @User.Identity.Name
+    </span>
+}
+else
+{
+    <a asp-area="Identity"
+       asp-page="/Account/Login"
+       class="text-sm font-medium text-slate-600 hover:text-slate-900">
+        Login
+    </a>
+}
