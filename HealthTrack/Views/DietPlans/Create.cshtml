@@ -1,0 +1,150 @@
+﻿@model HealthTrack.Models.DietPlan
+
+@{
+    ViewData["Title"] = "Create Diet Plan";
+}
+
+<div class="mx-auto max-w-4xl space-y-6 text-zinc-100">
+    <div>
+        <a asp-action="Index" class="text-sm text-zinc-400 hover:text-white">
+            ← Back to diet plans
+        </a>
+        <h1 class="mt-4 text-3xl font-bold text-white">Create diet plan</h1>
+        <p class="mt-2 text-sm text-zinc-400">
+            Define the nutrition targets and meals for your program.
+        </p>
+    </div>
+
+    <form asp-action="Create" method="post"
+          class="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-950 p-5 sm:p-7">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly"
+             class="text-sm text-red-400"></div>
+
+        <section class="space-y-5">
+            <h2 class="text-lg font-semibold text-white">Plan information</h2>
+
+            <div>
+                <label asp-for="Title" class="mb-2 block text-sm font-medium text-zinc-300">Plan name</label>
+                <input asp-for="Title" placeholder="e.g. Lean Muscle Nutrition"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600" />
+                <span asp-validation-for="Title" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label asp-for="Goal" class="mb-2 block text-sm font-medium text-zinc-300">Nutrition goal</label>
+                    <select asp-for="Goal"
+                            class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600">
+                        <option value="">Select a goal</option>
+                        <option value="Weight Loss">Weight Loss</option>
+                        <option value="Muscle Gain">Muscle Gain</option>
+                        <option value="Weight Maintenance">Weight Maintenance</option>
+                        <option value="General Fitness">General Fitness</option>
+                        <option value="Endurance">Endurance</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span asp-validation-for="Goal" class="mt-1 block text-xs text-red-400"></span>
+                </div>
+
+                <div>
+                    <label asp-for="DurationWeeks" class="mb-2 block text-sm font-medium text-zinc-300">Duration (weeks)</label>
+                    <input asp-for="DurationWeeks" type="number" min="1" max="52"
+                           class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600" />
+                    <span asp-validation-for="DurationWeeks" class="mt-1 block text-xs text-red-400"></span>
+                </div>
+            </div>
+
+            <div>
+                <label asp-for="Description" class="mb-2 block text-sm font-medium text-zinc-300">Description</label>
+                <textarea asp-for="Description" rows="3"
+                          placeholder="Describe the purpose of this nutrition plan..."
+                          class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600"></textarea>
+                <span asp-validation-for="Description" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="DietaryPreference" class="mb-2 block text-sm font-medium text-zinc-300">Dietary preference</label>
+                <select asp-for="DietaryPreference"
+                        class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600">
+                    <option value="">No specific preference</option>
+                    <option value="Balanced">Balanced</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Vegan">Vegan</option>
+                    <option value="Pescatarian">Pescatarian</option>
+                    <option value="Dairy-Free">Dairy-Free</option>
+                    <option value="Gluten-Free">Gluten-Free</option>
+                </select>
+            </div>
+
+            <div>
+                <label asp-for="Instructions" class="mb-2 block text-sm font-medium text-zinc-300">Instructions</label>
+                <textarea asp-for="Instructions" rows="3"
+                          placeholder="Hydration, meal timing, substitutions, and other guidance..."
+                          class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600"></textarea>
+            </div>
+        </section>
+
+        <section class="space-y-5 border-t border-zinc-800 pt-6">
+            <h2 class="text-lg font-semibold text-white">Daily nutrition targets</h2>
+
+            <div>
+                <label asp-for="DailyCalorieTarget" class="mb-2 block text-sm font-medium text-zinc-300">Calories per day (kcal)</label>
+                <input asp-for="DailyCalorieTarget" type="number" min="0" max="10000"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600" />
+                <span asp-validation-for="DailyCalorieTarget" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                    <label asp-for="DailyProteinTarget" class="mb-2 block text-sm font-medium text-zinc-300">Protein (g)</label>
+                    <input asp-for="DailyProteinTarget" type="number" min="0" max="1000" step="0.1"
+                           class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600" />
+                </div>
+                <div>
+                    <label asp-for="DailyCarbsTarget" class="mb-2 block text-sm font-medium text-zinc-300">Carbs (g)</label>
+                    <input asp-for="DailyCarbsTarget" type="number" min="0" max="1500" step="0.1"
+                           class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600" />
+                </div>
+                <div>
+                    <label asp-for="DailyFatTarget" class="mb-2 block text-sm font-medium text-zinc-300">Fat (g)</label>
+                    <input asp-for="DailyFatTarget" type="number" min="0" max="1000" step="0.1"
+                           class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-600" />
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-3 border-t border-zinc-800 pt-6">
+            <h2 class="text-lg font-semibold text-white">Meal entries</h2>
+            <p class="text-sm leading-6 text-zinc-400">
+                Enter one meal per line using the format shown below.
+                Use a dot for decimal values and separate each field with a vertical bar.
+            </p>
+
+            <div class="rounded-xl border border-zinc-800 bg-black/50 p-3 text-xs leading-6 text-zinc-400">
+                Meal type | Name | Portion | Calories | Protein | Carbs | Fat | Notes (optional)
+                <br />
+                Breakfast | Oats with milk | 1 bowl | 350 | 18 | 50 | 9 | Low-fat milk
+            </div>
+
+            <textarea name="MealsText" rows="9" required
+                      placeholder="Breakfast | Oats with milk | 1 bowl | 350 | 18 | 50 | 9 | Low-fat milk&#10;Lunch | Chicken and rice | 1 plate | 550 | 40 | 65 | 12&#10;Dinner | Fish and vegetables | 1 plate | 450 | 35 | 30 | 15"
+                      class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 font-mono text-sm leading-6 text-white outline-none focus:border-red-600"></textarea>
+        </section>
+
+        <div class="flex flex-col-reverse gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:justify-end">
+            <a asp-action="Index"
+               class="rounded-xl border border-zinc-700 px-5 py-3 text-center text-sm font-semibold text-zinc-300 hover:bg-zinc-900">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-500">
+                Create diet plan
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

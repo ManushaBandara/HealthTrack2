@@ -1,0 +1,250 @@
+﻿@model HealthTrack.Models.TrainerClientsViewModel
+
+@{
+    ViewData["Title"] = "My Clients";
+}
+
+<div class="min-h-screen space-y-7 bg-zinc-950 p-4 text-zinc-100 sm:p-6 lg:p-8">
+
+    <!-- Page header -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <div class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-red-400">
+                <i data-lucide="users" class="h-4 w-4"></i>
+                Trainer workspace
+            </div>
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+                My Clients<span class="text-red-500">.</span>
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                View your assigned clients and access their fitness profiles.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3">
+            <div class="rounded-xl bg-red-500/10 p-3 text-red-400">
+                <i data-lucide="users-round" class="h-5 w-5"></i>
+            </div>
+            <div>
+                <p class="text-xs text-zinc-500">Assigned clients</p>
+                <p class="text-xl font-bold">@Model.TotalClients</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Total assigned</p>
+                <i data-lucide="users" class="h-5 w-5 text-blue-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-bold">@Model.TotalClients</p>
+            <p class="mt-1 text-xs text-zinc-500">Clients linked to your trainer profile</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Height recorded</p>
+                <i data-lucide="ruler" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-bold">@Model.ClientsWithHeight</p>
+            <p class="mt-1 text-xs text-zinc-500">Assigned clients with height information</p>
+        </div>
+    </div>
+
+    <!-- Client directory -->
+    <section class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+        <div class="border-b border-zinc-800 p-5 sm:p-6">
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div>
+                    <h2 class="text-lg font-bold">Client directory</h2>
+                    <p class="mt-1 text-sm text-zinc-500">
+                        Search and view your assigned clients.
+                    </p>
+                </div>
+
+                <form asp-controller="TrainerClients"
+                      asp-action="Index"
+                      method="get"
+                      class="flex w-full flex-col gap-2 sm:flex-row lg:max-w-md">
+
+                    <div class="relative flex-1">
+                        <i data-lucide="search"
+                           class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"></i>
+                        <input type="search"
+                               name="search"
+                               value="@Model.Search"
+                               placeholder="Search name or email..."
+                               class="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-3 pl-10 pr-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-red-500 focus:ring-2 focus:ring-red-500/20" />
+                    </div>
+
+                    <button type="submit"
+                            class="rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500">
+                        Search
+                    </button>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Search))
+                    {
+                        <a asp-controller="TrainerClients"
+                           asp-action="Index"
+                           class="rounded-xl border border-zinc-700 px-4 py-3 text-center text-sm text-zinc-300 transition hover:bg-zinc-800">
+                            Clear
+                        </a>
+                    }
+                </form>
+            </div>
+        </div>
+
+        @if (Model.Clients.Count == 0)
+        {
+            <div class="px-6 py-16 text-center">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-800 text-zinc-500">
+                    <i data-lucide="user-round-search" class="h-8 w-8"></i>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <h3 class="mt-5 text-lg font-semibold">No matching clients</h3>
+                    <p class="mt-2 text-sm text-zinc-500">
+                        Try another name or email address.
+                    </p>
+                    <a asp-controller="TrainerClients"
+                       asp-action="Index"
+                       class="mt-5 inline-flex rounded-xl bg-zinc-800 px-4 py-2.5 text-sm font-medium hover:bg-zinc-700">
+                        View all clients
+                    </a>
+                }
+                else
+                {
+                    <h3 class="mt-5 text-lg font-semibold">No clients assigned yet</h3>
+                    <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+                        Once an administrator assigns clients to your trainer profile,
+                        they will appear here.
+                    </p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[700px] text-left text-sm">
+                    <thead class="border-b border-zinc-800 bg-zinc-950/60 text-xs uppercase tracking-wider text-zinc-500">
+                        <tr>
+                            <th class="px-5 py-4 font-medium">Client</th>
+                            <th class="px-5 py-4 font-medium">Gender</th>
+                            <th class="px-5 py-4 font-medium">Height</th>
+                            <th class="px-5 py-4 font-medium">Profile</th>
+                            <th class="px-5 py-4 text-right font-medium">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800/80">
+                        @foreach (var client in Model.Clients)
+                        {
+                            var clientName = client.User?.FullName ?? "Client";
+                            var initials = string.Join("",
+                            clientName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(2)
+                            .Select(part => part[0]))
+                            .ToUpperInvariant();
+
+                            <tr class="transition hover:bg-zinc-800/30">
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/10 font-bold text-red-400">
+                                            @initials
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-zinc-100">@clientName</p>
+                                            <p class="mt-1 text-xs text-zinc-500">@client.User?.Email</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 text-zinc-300">
+                                    @(string.IsNullOrWhiteSpace(client.Gender) ? "Not provided" : client.Gender)
+                                </td>
+                                <td class="px-5 py-4 text-zinc-300">
+                                    @(client.HeightCm.HasValue ? $"{client.HeightCm.Value:0.##} cm" : "Not recorded")
+                                </td>
+                                <td class="px-5 py-4">
+                                    @if (client.HeightCm.HasValue &&
+                                                                !string.IsNullOrWhiteSpace(client.Gender))
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
+                                            <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
+                                            Details available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400">
+                                            <i data-lucide="info" class="h-3.5 w-3.5"></i>
+                                            Incomplete
+                                        </span>
+                                    }
+                                </td>
+                                <td class="px-5 py-4 text-right">
+                                    <a asp-controller="TrainerClients"
+                                       asp-action="Details"
+                                       asp-route-id="@client.Id"
+                                       class="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400">
+                                        View profile
+                                        <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex flex-col justify-between gap-4 border-t border-zinc-800 px-5 py-4 sm:flex-row sm:items-center">
+                <p class="text-xs text-zinc-500">
+                    Showing @((Model.Page - 1) * Model.PageSize + 1)
+                    to @Math.Min(Model.Page * Model.PageSize, Model.TotalClients)
+                    of @Model.TotalClients clients
+                </p>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="flex items-center gap-2">
+                        @if (Model.Page > 1)
+                        {
+                            <a asp-controller="TrainerClients"
+                               asp-action="Index"
+                               asp-route-search="@Model.Search"
+                               asp-route-page="@(Model.Page - 1)"
+                               class="rounded-lg border border-zinc-700 px-3 py-2 text-sm hover:bg-zinc-800">
+                                Previous
+                            </a>
+                        }
+
+                        <span class="px-2 text-xs text-zinc-400">
+                            Page @Model.Page of @Model.TotalPages
+                        </span>
+
+                        @if (Model.Page < Model.TotalPages)
+                        {
+                            <a asp-controller="TrainerClients"
+                               asp-action="Index"
+                               asp-route-search="@Model.Search"
+                               asp-route-page="@(Model.Page + 1)"
+                               class="rounded-lg border border-zinc-700 px-3 py-2 text-sm hover:bg-zinc-800">
+                                Next
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+}

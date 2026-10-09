@@ -1,39 +1,315 @@
-﻿@{
+﻿@model HealthTrack.Models.TrainerDashboardViewModel
+
+@{
     ViewData["Title"] = "Trainer Dashboard";
+    var firstName = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "Trainer"
+        : Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
 }
 
 <div class="space-y-6">
-    <div>
-        <h1 class="text-2xl font-bold text-gray-900">
-            Trainer Dashboard
-        </h1>
 
-        <p class="mt-1 text-gray-500">
-            Welcome back. Here's what's happening with your clients.
-        </p>
-    </div>
+    <!-- Header -->
+    <section class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div>
+           
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+                Welcome back, @firstName<span class="text-red-500">.</span>
+            </h1>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">My Clients</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">24</p>
+            <p class="mt-2 text-sm text-zinc-400">
+                Manage your clients, review appointments, and keep training on track.
+            </p>
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Today's Appointments</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">6</p>
+       
+    </section>
+
+    <!-- Profile summary -->
+    @* <section class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-red-950/30 p-6 sm:p-8">
+        <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-red-600/10 blur-3xl"></div>
+
+        <div class="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+                <p class="text-sm font-medium text-red-400">YOUR TRAINING OVERVIEW</p>
+                <h2 class="mt-3 text-2xl font-bold sm:text-3xl">
+                    Build stronger client relationships.
+                </h2>
+                <p class="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
+                    Keep track of your assigned clients and scheduled sessions from one place.
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                {
+                    <p class="mt-4 max-w-2xl text-sm leading-6 text-zinc-300">
+                        @Model.Bio
+                    </p>
+                }
+            </div>
+
+            <div class="flex h-20 w-20 items-center justify-center rounded-3xl border border-red-500/20 bg-red-500/10 text-red-400">
+                <i data-lucide="dumbbell" class="h-10 w-10"></i>
+            </div>
+        </div>
+    </section> *@
+
+    <!-- Statistics -->
+    <section>
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-bold">Your overview</h2>
+            <span class="text-xs text-zinc-500">Live database totals</span>
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Workout Plans</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">31</p>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-zinc-700">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-zinc-400">Assigned clients</span>
+                    <span class="rounded-xl bg-blue-500/10 p-2 text-blue-400">
+                        <i data-lucide="users" class="h-5 w-5"></i>
+                    </span>
+                </div>
+                <p class="mt-5 text-3xl font-bold">@Model.TotalClients</p>
+                <p class="mt-2 text-xs text-zinc-500">Clients assigned to you</p>
+            </div>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-zinc-700">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-zinc-400">Today's sessions</span>
+                    <span class="rounded-xl bg-red-500/10 p-2 text-red-400">
+                        <i data-lucide="calendar-days" class="h-5 w-5"></i>
+                    </span>
+                </div>
+                <p class="mt-5 text-3xl font-bold">@Model.TodayAppointments</p>
+                <p class="mt-2 text-xs text-zinc-500">Pending or approved today</p>
+            </div>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-zinc-700">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-zinc-400">Pending requests</span>
+                    <span class="rounded-xl bg-amber-500/10 p-2 text-amber-400">
+                        <i data-lucide="clock-3" class="h-5 w-5"></i>
+                    </span>
+                </div>
+                <p class="mt-5 text-3xl font-bold">@Model.PendingAppointments</p>
+                <p class="mt-2 text-xs text-zinc-500">Awaiting a decision</p>
+            </div>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-zinc-700">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-zinc-400">Completed sessions</span>
+                    <span class="rounded-xl bg-emerald-500/10 p-2 text-emerald-400">
+                        <i data-lucide="check-circle-2" class="h-5 w-5"></i>
+                    </span>
+                </div>
+                <p class="mt-5 text-3xl font-bold">@Model.CompletedAppointments</p>
+                <p class="mt-2 text-xs text-zinc-500">All-time completed appointments</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Schedule and upcoming -->
+    <section class="grid gap-6 xl:grid-cols-2">
+
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
+                <div>
+                    <h2 class="font-bold">Today's schedule</h2>
+                    <p class="mt-1 text-xs text-zinc-500">@DateTime.Today.ToString("dddd, dd MMMM yyyy")</p>
+                </div>
+                <i data-lucide="calendar-check" class="h-5 w-5 text-red-400"></i>
+            </div>
+
+            @if (Model.TodaySchedule.Count == 0)
+            {
+                <div class="px-5 py-12 text-center">
+                    <i data-lucide="calendar-x" class="mx-auto h-9 w-9 text-zinc-600"></i>
+                    <p class="mt-3 font-medium text-zinc-300">No sessions scheduled today</p>
+                    <p class="mt-1 text-sm text-zinc-500">Your schedule is clear for now.</p>
+                </div>
+            }
+            else
+            {
+                <div class="divide-y divide-zinc-800">
+                    @foreach (var appointment in Model.TodaySchedule)
+                    {
+                        <div class="flex items-center gap-4 px-5 py-4">
+                            <div class="min-w-[76px] rounded-xl bg-zinc-800 px-3 py-2 text-center">
+                                <p class="text-sm font-bold">@appointment.StartTime.ToString("hh:mm")</p>
+                                <p class="text-xs text-zinc-500">@appointment.StartTime.ToString("tt")</p>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold">
+                                    @(appointment.Client?.User?.FullName ?? "Client")
+                                </p>
+                                <p class="mt-1 text-xs text-zinc-500">
+                                    @appointment.DurationMinutes minutes
+                                </p>
+                            </div>
+
+                            <span class="rounded-full px-2.5 py-1 text-xs font-medium @(appointment.Status == "Approved" ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400")">
+                                @appointment.Status
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Diet Plans</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">27</p>
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
+                <div>
+                    <h2 class="font-bold">Upcoming appointments</h2>
+                    <p class="mt-1 text-xs text-zinc-500">Your next scheduled sessions</p>
+                </div>
+                <i data-lucide="calendar-clock" class="h-5 w-5 text-red-400"></i>
+            </div>
+
+            @if (Model.UpcomingSchedule.Count == 0)
+            {
+                <div class="px-5 py-12 text-center">
+                    <i data-lucide="calendar" class="mx-auto h-9 w-9 text-zinc-600"></i>
+                    <p class="mt-3 font-medium text-zinc-300">No upcoming appointments</p>
+                    <p class="mt-1 text-sm text-zinc-500">New scheduled sessions will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="divide-y divide-zinc-800">
+                    @foreach (var appointment in Model.UpcomingSchedule)
+                    {
+                        <div class="flex items-center gap-4 px-5 py-4">
+                            <div class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-zinc-800">
+                                <span class="text-lg font-bold">@appointment.StartTime.ToString("dd")</span>
+                                <span class="text-[10px] uppercase text-zinc-400">@appointment.StartTime.ToString("MMM")</span>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold">
+                                    @(appointment.Client?.User?.FullName ?? "Client")
+                                </p>
+                                <p class="mt-1 text-xs text-zinc-500">
+                                    @appointment.StartTime.ToString("ddd, hh:mm tt")
+                                    · @appointment.DurationMinutes min
+                                </p>
+                            </div>
+
+                            <span class="text-xs @(appointment.Status == "Approved" ? "text-emerald-400" : "text-amber-400")">
+                                @appointment.Status
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Clients and recent appointments -->
+    <section class="grid gap-6 xl:grid-cols-2">
+
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
+                <div>
+                    <h2 class="font-bold">My clients</h2>
+                    <p class="mt-1 text-xs text-zinc-500">Clients currently assigned to you</p>
+                </div>
+                <span class="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-300">
+                    @Model.TotalClients total
+                </span>
+            </div>
+
+            @if (Model.Clients.Count == 0)
+            {
+                <div class="px-5 py-12 text-center">
+                    <i data-lucide="users" class="mx-auto h-9 w-9 text-zinc-600"></i>
+                    <p class="mt-3 font-medium text-zinc-300">No clients assigned yet</p>
+                    <p class="mt-1 text-sm text-zinc-500">Clients assigned to your trainer profile will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="divide-y divide-zinc-800">
+                    @foreach (var client in Model.Clients)
+                    {
+                        var clientName = client.User?.FullName ?? "Client";
+                        var initials = string.Join("", clientName
+                        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .Take(2)
+                        .Select(part => part[0]))
+                        .ToUpperInvariant();
+
+                        <div class="flex items-center gap-3 px-5 py-4">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-sm font-bold text-red-400">
+                                @initials
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold">@clientName</p>
+                                <p class="truncate text-xs text-zinc-500">
+                                    @(client.User?.Email ?? "No email available")
+                                </p>
+                            </div>
+                            <i data-lucide="user-round" class="h-4 w-4 text-zinc-500"></i>
+                        </div>
+                    }
+                </div>
+            }
         </div>
 
-    </div>
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <div class="border-b border-zinc-800 px-5 py-4">
+                <h2 class="font-bold">Recent appointments</h2>
+                <p class="mt-1 text-xs text-zinc-500">Latest appointment activity</p>
+            </div>
+
+            @if (Model.RecentAppointments.Count == 0)
+            {
+                <div class="px-5 py-12 text-center">
+                    <i data-lucide="history" class="mx-auto h-9 w-9 text-zinc-600"></i>
+                    <p class="mt-3 font-medium text-zinc-300">No appointment history</p>
+                    <p class="mt-1 text-sm text-zinc-500">Your appointments will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="divide-y divide-zinc-800">
+                    @foreach (var appointment in Model.RecentAppointments)
+                    {
+                        <div class="flex items-center gap-3 px-5 py-4">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-zinc-300">
+                                <i data-lucide="clipboard-check" class="h-5 w-5"></i>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold">
+                                    @(appointment.Client?.User?.FullName ?? "Client")
+                                </p>
+                                <p class="mt-1 text-xs text-zinc-500">
+                                    @appointment.StartTime.ToString("dd MMM yyyy, hh:mm tt")
+                                </p>
+                            </div>
+
+                            <span class="max-w-28 truncate rounded-full bg-zinc-800 px-2.5 py-1 text-xs text-zinc-300">
+                                @appointment.Status
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800 pt-5 text-center text-xs text-zinc-500">
+        HealthTrack Trainer Workspace · Stay consistent. Keep progressing.
+    </footer>
 </div>
+
+@section Scripts {
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+}

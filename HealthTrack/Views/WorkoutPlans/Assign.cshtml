@@ -1,0 +1,103 @@
+﻿@model HealthTrack.Models.AssignWorkoutPlanViewModel
+
+@{
+    ViewData["Title"] = "Assign Workout Plan";
+}
+
+<div class="mx-auto max-w-3xl space-y-6 text-zinc-100">
+    <a asp-action="Details" asp-route-id="@Model.WorkoutPlanId"
+       class="text-sm text-zinc-400 hover:text-white">
+        ← Back to plan
+    </a>
+
+    <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-red-500">
+            Client assignment
+        </p>
+        <h1 class="mt-2 text-3xl font-bold">Assign workout plan</h1>
+        <p class="mt-2 text-sm text-zinc-400">
+            Choose which of your clients should receive this program.
+        </p>
+    </div>
+
+    <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+        <p class="text-xs text-zinc-500">Workout plan</p>
+        <h2 class="mt-2 text-xl font-semibold">@Model.PlanTitle</h2>
+    </div>
+
+    <form asp-action="Assign" method="post"
+          class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="WorkoutPlanId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="p-4 text-sm text-red-400"></div>
+
+        <div class="flex items-center justify-between gap-3 border-b border-zinc-800 p-5">
+            <div>
+                <h2 class="font-semibold">Your clients</h2>
+                <p class="mt-1 text-sm text-zinc-400">
+                    Selected clients will be assigned this plan.
+                </p>
+            </div>
+            <span class="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300">
+                @Model.Clients.Count clients
+            </span>
+        </div>
+
+        @if (Model.Clients.Count == 0)
+        {
+            <div class="p-8 text-center">
+                <p class="font-medium">No clients assigned to you yet.</p>
+                <p class="mt-2 text-sm text-zinc-400">
+                    Once clients are assigned to your trainer profile, they will appear here.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="divide-y divide-zinc-800">
+                @foreach (var client in Model.Clients)
+                {
+                    <label class="flex cursor-pointer items-center gap-4 p-5 transition hover:bg-zinc-900/60">
+                        <input type="checkbox"
+                               name="SelectedClientIds"
+                               value="@client.ClientProfileId"
+                               checked="@client.IsSelected"
+                               class="h-4 w-4 rounded border-zinc-700 bg-zinc-900 accent-red-600" />
+
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-sm font-bold text-zinc-300">
+                            @(string.IsNullOrWhiteSpace(client.FullName)
+                                                ? "?"
+                                                : client.FullName[..1].ToUpperInvariant())
+                </div>
+
+                        <div class="min-w-0 flex-1">
+                            <p class="font-medium">@client.FullName</p>
+                            <p class="mt-1 truncate text-sm text-zinc-500">@client.Email</p>
+                        </div>
+
+                @if (client.IsSelected)
+                        {
+                            <span class="rounded-lg border border-emerald-900 bg-emerald-950/40 px-2.5 py-1 text-xs text-emerald-300">
+                                Assigned
+                            </span>
+                        }
+                    </label>
+                }
+            </div>
+        }
+
+        <div class="flex flex-col-reverse justify-end gap-3 border-t border-zinc-800 p-5 sm:flex-row">
+            <a asp-action="Details" asp-route-id="@Model.WorkoutPlanId"
+               class="rounded-xl border border-zinc-700 px-5 py-3 text-center text-sm font-medium hover:bg-zinc-900">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-500">
+                Save assignments
+            </button>
+        </div>
+    </form>
+</div>

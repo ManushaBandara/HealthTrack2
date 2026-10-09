@@ -16,6 +16,24 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<TrainerProfile> TrainerProfiles => Set<TrainerProfile>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
+
+
+    public DbSet<WorkoutPlan> WorkoutPlans => Set<WorkoutPlan>();
+
+    public DbSet<WorkoutExercise> WorkoutExercises => Set<WorkoutExercise>();
+
+    public DbSet<ClientWorkoutPlan> ClientWorkoutPlans
+        => Set<ClientWorkoutPlan>();
+
+
+
+
+    public DbSet<DietPlan> DietPlans => Set<DietPlan>();
+
+    public DbSet<DietMeal> DietMeals => Set<DietMeal>();
+
+    public DbSet<ClientDietPlan> ClientDietPlans => Set<ClientDietPlan>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -68,6 +86,164 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(x => x.StartTime);
             entity.HasIndex(x => x.Status);
+        });
+
+        builder.Entity<WorkoutPlan>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.Trainer)
+                .WithMany()
+                .HasForeignKey(x => x.TrainerProfileId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(x => x.Title)
+                .HasMaxLength(120)
+                .IsRequired();
+
+            entity.Property(x => x.Goal)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(x => x.DifficultyLevel)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.HasIndex(x => x.TrainerProfileId);
+        });
+
+        builder.Entity<WorkoutExercise>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.WorkoutPlan)
+                .WithMany(x => x.Exercises)
+                .HasForeignKey(x => x.WorkoutPlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(x => x.Name)
+                .HasMaxLength(120)
+                .IsRequired();
+
+            entity.HasIndex(x => new
+            {
+                x.WorkoutPlanId,
+                x.Order
+            });
+        });
+
+        builder.Entity<ClientWorkoutPlan>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.WorkoutPlan)
+                .WithMany(x => x.Assignments)
+                .HasForeignKey(x => x.WorkoutPlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.Client)
+                .WithMany()
+                .HasForeignKey(x => x.ClientProfileId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(x => x.Status)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            // A client cannot receive the same plan twice.
+            entity.HasIndex(x => new
+            {
+                x.WorkoutPlanId,
+                x.ClientProfileId
+            }).IsUnique();
+
+            entity.HasIndex(x => x.ClientProfileId);
+        });
+
+
+        builder.Entity<DietPlan>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.Trainer)
+                .WithMany()
+                .HasForeignKey(x => x.TrainerProfileId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(x => x.Title)
+                .HasMaxLength(120)
+                .IsRequired();
+
+            entity.Property(x => x.Goal)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(x => x.DailyProteinTarget)
+                .HasPrecision(7, 2);
+
+            entity.Property(x => x.DailyCarbsTarget)
+                .HasPrecision(7, 2);
+
+            entity.Property(x => x.DailyFatTarget)
+                .HasPrecision(7, 2);
+
+            entity.HasIndex(x => x.TrainerProfileId);
+        });
+
+        builder.Entity<DietMeal>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.DietPlan)
+                .WithMany(x => x.Meals)
+                .HasForeignKey(x => x.DietPlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(x => x.MealType)
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(x => x.Name)
+                .HasMaxLength(120)
+                .IsRequired();
+
+            entity.Property(x => x.ProteinGrams)
+                .HasPrecision(7, 2);
+
+            entity.Property(x => x.CarbsGrams)
+                .HasPrecision(7, 2);
+
+            entity.Property(x => x.FatGrams)
+                .HasPrecision(7, 2);
+
+            entity.HasIndex(x => new { x.DietPlanId, x.Order });
+        });
+
+        builder.Entity<ClientDietPlan>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.DietPlan)
+                .WithMany(x => x.Assignments)
+                .HasForeignKey(x => x.DietPlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.Client)
+                .WithMany()
+                .HasForeignKey(x => x.ClientProfileId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.Property(x => x.Status)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.HasIndex(x => new
+            {
+                x.DietPlanId,
+                x.ClientProfileId
+            }).IsUnique();
+
+            entity.HasIndex(x => x.ClientProfileId);
         });
     }
 }

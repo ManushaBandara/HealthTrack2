@@ -1,0 +1,103 @@
+﻿@model HealthTrack.Models.WorkoutPlanFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Workout Plan";
+}
+
+<div class="mx-auto max-w-4xl space-y-6 text-zinc-100">
+    <a asp-action="Index" class="text-sm text-zinc-400 hover:text-white">
+        ← Back to workout plans
+    </a>
+
+    <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-red-500">
+            Program settings
+        </p>
+        <h1 class="mt-2 text-3xl font-bold">Edit workout plan</h1>
+        <p class="mt-2 text-sm text-zinc-400">
+            Update the plan details and exercise list.
+        </p>
+    </div>
+
+    <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]"
+          method="post"
+          class="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-950 p-5 sm:p-8">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-sm text-red-400"></div>
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div class="md:col-span-2">
+                <label asp-for="Title" class="mb-2 block text-sm font-medium text-zinc-300">
+                    Plan name
+                </label>
+                <input asp-for="Title"
+                       class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm outline-none focus:border-red-600" />
+                <span asp-validation-for="Title" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="Goal" class="mb-2 block text-sm font-medium text-zinc-300">
+                    Fitness goal
+                </label>
+                <input asp-for="Goal"
+                       class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm outline-none focus:border-red-600" />
+                <span asp-validation-for="Goal" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="DifficultyLevel" class="mb-2 block text-sm font-medium text-zinc-300">
+                    Difficulty
+                </label>
+                <select asp-for="DifficultyLevel"
+                        class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm outline-none focus:border-red-600">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+                <span asp-validation-for="DifficultyLevel" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="DurationWeeks" class="mb-2 block text-sm font-medium text-zinc-300">
+                    Duration (weeks)
+                </label>
+                <input asp-for="DurationWeeks" type="number" min="1" max="52"
+                       class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm outline-none focus:border-red-600" />
+                <span asp-validation-for="DurationWeeks" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div class="md:col-span-2">
+                <label asp-for="Description" class="mb-2 block text-sm font-medium text-zinc-300">
+                    Description
+                </label>
+                <textarea asp-for="Description" rows="4"
+                          class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm outline-none focus:border-red-600"></textarea>
+                <span asp-validation-for="Description" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+        </div>
+
+        <div class="border-t border-zinc-800 pt-6">
+            <h2 class="text-lg font-semibold">Exercises</h2>
+            <p class="mt-1 text-sm text-zinc-400">
+                One exercise per line: Name | Sets | Reps | Rest seconds | Optional notes
+            </p>
+
+            <textarea asp-for="ExercisesText" rows="12"
+                      class="mt-4 w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 font-mono text-sm leading-6 outline-none focus:border-red-600"></textarea>
+            <span asp-validation-for="ExercisesText" class="mt-1 block text-xs text-red-400"></span>
+        </div>
+
+        <div class="flex flex-col-reverse justify-end gap-3 border-t border-zinc-800 pt-5 sm:flex-row">
+            <a asp-action="Index"
+               class="rounded-xl border border-zinc-700 px-5 py-3 text-center text-sm font-medium hover:bg-zinc-900">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-500">
+                Save changes
+            </button>
+        </div>
+    </form>
+</div>

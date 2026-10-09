@@ -1,0 +1,238 @@
+﻿@model List<HealthTrack.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
+    var selectedPeriod = ViewBag.Period as string ?? "All";
+    var search = ViewBag.Search as string ?? "";
+}
+
+<div class="space-y-6">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <p class="text-sm text-zinc-500">Trainer workspace</p>
+            <h1 class="text-2xl font-semibold text-white">Appointments</h1>
+            <p class="mt-1 text-sm text-zinc-400">
+                Manage client requests and your training schedule.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="rounded-xl border border-emerald-900 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-300">
+            @success
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="rounded-xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+            @error
+        </div>
+    }
+
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Pending requests</p>
+            <p class="mt-2 text-3xl font-semibold text-amber-400">
+                @ViewBag.PendingCount
+            </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Upcoming sessions</p>
+            <p class="mt-2 text-3xl font-semibold text-blue-400">
+                @ViewBag.UpcomingCount
+            </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Today's sessions</p>
+            <p class="mt-2 text-3xl font-semibold text-red-400">
+                @ViewBag.TodayCount
+            </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Completed sessions</p>
+            <p class="mt-2 text-3xl font-semibold text-emerald-400">
+                @ViewBag.CompletedCount
+            </p>
+        </div>
+    </div>
+
+    <form method="get" asp-action="Index"
+          class="grid gap-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4 md:grid-cols-4">
+        <input name="search" value="@search"
+               placeholder="Search client name or email"
+               class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-red-500" />
+
+        <select name="status"
+                class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">
+            <option value="All" selected="@(selectedStatus == "All")">All statuses</option>
+            <option value="Pending" selected="@(selectedStatus == "Pending")">Pending</option>
+            <option value="Approved" selected="@(selectedStatus == "Approved")">Approved</option>
+            <option value="Rejected" selected="@(selectedStatus == "Rejected")">Rejected</option>
+            <option value="Cancelled" selected="@(selectedStatus == "Cancelled")">Cancelled</option>
+            <option value="Completed" selected="@(selectedStatus == "Completed")">Completed</option>
+            <option value="NoShow" selected="@(selectedStatus == "NoShow")">No-show</option>
+        </select>
+
+        <select name="period"
+                class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">
+            <option value="All" selected="@(selectedPeriod == "All")">All dates</option>
+            <option value="Upcoming" selected="@(selectedPeriod == "Upcoming")">Upcoming</option>
+            <option value="Past" selected="@(selectedPeriod == "Past")">Past</option>
+        </select>
+
+        <div class="flex gap-2">
+            <button type="submit"
+                    class="flex-1 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500">
+                Apply filters
+            </button>
+            <a asp-action="Index"
+               class="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
+                Reset
+            </a>
+        </div>
+    </form>
+
+    <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div class="border-b border-zinc-800 px-5 py-4">
+            <h2 class="font-semibold text-white">Appointment schedule</h2>
+            <p class="mt-1 text-sm text-zinc-500">
+                @Model.Count appointment(s) match your filters.
+            </p>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="px-6 py-14 text-center">
+                <h3 class="font-medium text-white">No appointments found</h3>
+                <p class="mt-2 text-sm text-zinc-400">
+                    New client requests will appear here.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="divide-y divide-zinc-800">
+                @foreach (var appointment in Model)
+                {
+                    var statusClass = appointment.Status switch
+                    {
+                        "Pending" => "border-amber-900 bg-amber-950/40 text-amber-300",
+                        "Approved" => "border-blue-900 bg-blue-950/40 text-blue-300",
+                        "Completed" => "border-emerald-900 bg-emerald-950/40 text-emerald-300",
+                        "Rejected" or "Cancelled" or "NoShow"
+                        => "border-red-900 bg-red-950/40 text-red-300",
+                        _ => "border-zinc-700 bg-zinc-900 text-zinc-300"
+                    };
+
+                    <div class="p-5">
+                        <div class="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-semibold text-white">
+                                        @appointment.Client.User.FullName
+                                    </h3>
+                                    <span class="rounded-full border px-2.5 py-1 text-xs @statusClass">
+                                        @appointment.Status
+                                    </span>
+                                </div>
+
+                                <p class="mt-1 break-all text-sm text-zinc-400">
+                                    @appointment.Client.User.Email
+                                </p>
+
+                                <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-300">
+                                    <span>
+                                        <i data-lucide="calendar" class="mr-1 inline h-4 w-4 text-zinc-500"></i>
+                                        @appointment.StartTime.ToString("ddd, dd MMM yyyy")
+                                    </span>
+                                    <span>
+                                        <i data-lucide="clock" class="mr-1 inline h-4 w-4 text-zinc-500"></i>
+                                        @appointment.StartTime.ToString("hh:mm tt")
+                                        · @appointment.DurationMinutes min
+                                    </span>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(appointment.Notes))
+                                {
+                                    <p class="mt-3 max-w-2xl whitespace-pre-wrap text-sm text-zinc-400">
+                                        @appointment.Notes
+                                    </p>
+                                }
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 xl:max-w-sm xl:justify-end">
+                                @if (appointment.Status == "Pending")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <input type="hidden" name="newStatus" value="Approved" />
+                                        <button type="submit"
+                                                class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <input type="hidden" name="newStatus" value="Rejected" />
+                                        <button type="submit"
+                                                class="rounded-lg border border-red-900 px-3 py-2 text-sm text-red-300 hover:bg-red-950">
+                                            Reject
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (appointment.Status is "Pending" or "Approved")
+                                {
+                                    <a asp-action="Reschedule"
+                                       asp-route-id="@appointment.Id"
+                                       class="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
+                                        Reschedule
+                                    </a>
+
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <input type="hidden" name="newStatus" value="Cancelled" />
+                                        <button type="submit"
+                                                class="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (appointment.Status == "Approved")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <input type="hidden" name="newStatus" value="Completed" />
+                                        <button type="submit"
+                                                class="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-500">
+                                            Complete
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <input type="hidden" name="newStatus" value="NoShow" />
+                                        <button type="submit"
+                                                class="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
+                                            No-show
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

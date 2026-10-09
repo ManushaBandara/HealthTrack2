@@ -252,28 +252,32 @@ bool IsActive(string controllerName, string? actionName = null)
             </a>
 
 
-            <!-- Clients -->
-            <a asp-controller="Clients"
+     
+   
+            <!-- My Clients -->
+            <a asp-controller="TrainerClients"
                asp-action="Index"
                class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors
-               @(IsActive("Clients")
-                                  ? "bg-red-950/45 text-white"
-                                  : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100")">
+   @(IsActive("TrainerClients")
+                      ? "bg-red-950/45 text-white"
+                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100")">
 
-                @if (IsActive("Clients"))
+                @if (IsActive("TrainerClients"))
                     {
                         <span class="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-red-500"></span>
                     }
 
                 <i data-lucide="users"
                    class="h-[17px] w-[17px]
-                   @(IsActive("Clients")
-                                          ? "text-red-500"
-                                          : "text-zinc-600 group-hover:text-zinc-400")">
-                                                                                   </i>
+       @(IsActive("TrainerClients")
+                              ? "text-red-500"
+                              : "text-zinc-600 group-hover:text-zinc-400")">
+                                                                       </i>
 
                 <span>My Clients</span>
             </a>
+         
+
 
 
             <!-- Workout Plans -->
@@ -301,55 +305,52 @@ bool IsActive(string controllerName, string? actionName = null)
 
 
             <!-- Diet Plans -->
-            <a asp-controller="DietPlans"
-               asp-action="Index"
-               class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors
-               @(IsActive("DietPlans")
-                                  ? "bg-red-950/45 text-white"
-                                  : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100")">
+
+                <a asp-controller="DietPlans"
+                   asp-action="Index"
+                   class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors @(IsActive("DietPlans")
+                      ? "bg-red-950/45 text-white"
+                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100")">
 
                 @if (IsActive("DietPlans"))
                     {
                         <span class="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-red-500"></span>
                     }
 
-                <i data-lucide="salad"
-                   class="h-[17px] w-[17px]
-                   @(IsActive("DietPlans")
-                                          ? "text-red-500"
-                                          : "text-zinc-600 group-hover:text-zinc-400")">
-                                                                                   </i>
+                    <i data-lucide="salad"
+                       class="h-[17px] w-[17px] @(IsActive("DietPlans")
+                                  ? "text-red-500"
+                                  : "text-zinc-600 group-hover:text-zinc-400")">
+                                                                           </i>
 
-                <span>Diet Plans</span>
-            </a>
+                    <span>Diet Plans</span>
+                </a>
 
 
             <!-- Appointments -->
-            <a asp-controller="Appointments"
-               asp-action="Index"
-               class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors
-               @(IsActive("Appointments")
-                                  ? "bg-red-950/45 text-white"
-                                  : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100")">
 
-                @if (IsActive("Appointments"))
+                <a asp-controller="TrainerAppointments"
+                   asp-action="Index"
+                   class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors @(IsActive("TrainerAppointments")
+                      ? "bg-red-950/45 text-white"
+                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100")">
+
+                @if (IsActive("TrainerAppointments"))
                     {
                         <span class="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-red-500"></span>
                     }
 
-                <i data-lucide="calendar-days"
-                   class="h-[17px] w-[17px]
-                   @(IsActive("Appointments")
-                                          ? "text-red-500"
-                                          : "text-zinc-600 group-hover:text-zinc-400")">
-                                                                                   </i>
+                    <i data-lucide="calendar-days"
+                       class="h-[17px] w-[17px] @(IsActive("TrainerAppointments")
+                                  ? "text-red-500"
+                                  : "text-zinc-600 group-hover:text-zinc-400")"></i>
 
                 <span>Appointments</span>
             </a>
 
 
             <!-- Reports -->
-            <a asp-controller="Reports"
+            @* <a asp-controller="Reports"
                asp-action="Index"
                class="group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors
                @(IsActive("Reports")
@@ -369,7 +370,7 @@ bool IsActive(string controllerName, string? actionName = null)
                 </i>
 
                     <span>Reports</span>
-                </a>
+                </a> *@
 
             </div>
 

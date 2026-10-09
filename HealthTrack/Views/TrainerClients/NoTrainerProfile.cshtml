@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Trainer Profile Required";
+}
+
+<div class="min-h-[60vh] bg-zinc-950 px-4 py-16 text-center text-zinc-100">
+    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-400">
+        <i data-lucide="user-round-cog" class="h-8 w-8"></i>
+    </div>
+
+    <h1 class="mt-6 text-2xl font-bold">Trainer profile not found</h1>
+
+    <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-zinc-400">
+        Your account does not have a trainer profile yet. Please contact an administrator
+        to set up your profile before accessing assigned clients.
+    </p>
+
+    <a asp-controller="Dashboard"
+       asp-action="Trainer"
+       class="mt-6 inline-flex rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-500">
+        Return to dashboard
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+}

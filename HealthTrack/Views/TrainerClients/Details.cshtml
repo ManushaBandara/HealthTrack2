@@ -1,0 +1,106 @@
+﻿@model HealthTrack.Models.ClientProfile
+
+@{
+    ViewData["Title"] = "Client Profile";
+    var clientName = Model.User?.FullName ?? "Client";
+    var initials = string.Join("",
+        clientName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(part => part[0]))
+        .ToUpperInvariant();
+}
+
+<div class="min-h-screen space-y-7 bg-zinc-950 p-4 text-zinc-100 sm:p-6 lg:p-8">
+
+    <a asp-controller="TrainerClients"
+       asp-action="Index"
+       class="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        Back to My Clients
+    </a>
+
+    <section class="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900">
+        <div class="h-2 bg-red-600"></div>
+
+        <div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+            <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-red-500/10 text-2xl font-bold text-red-400">
+                @initials
+            </div>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold uppercase tracking-widest text-red-400">
+                    Assigned client
+                </p>
+                <h1 class="mt-2 break-words text-3xl font-bold">@clientName</h1>
+                <p class="mt-2 break-words text-sm text-zinc-400">
+                    @(Model.User?.Email ?? "No email available")
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-400 sm:self-center">
+                <i data-lucide="shield-check" class="h-4 w-4"></i>
+                Assigned to you
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="mb-4 text-lg font-bold">Fitness profile</h2>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                <div class="flex items-center gap-3 text-zinc-400">
+                    <i data-lucide="ruler" class="h-5 w-5 text-red-400"></i>
+                    <span class="text-sm">Height</span>
+                </div>
+                <p class="mt-5 text-2xl font-bold">
+                    @(Model.HeightCm.HasValue ? $"{Model.HeightCm.Value:0.##} cm" : "Not recorded")
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                <div class="flex items-center gap-3 text-zinc-400">
+                    <i data-lucide="user-round" class="h-5 w-5 text-red-400"></i>
+                    <span class="text-sm">Gender</span>
+                </div>
+                <p class="mt-5 text-2xl font-bold">
+                    @(string.IsNullOrWhiteSpace(Model.Gender) ? "Not provided" : Model.Gender)
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                <div class="flex items-center gap-3 text-zinc-400">
+                    <i data-lucide="mail" class="h-5 w-5 text-red-400"></i>
+                    <span class="text-sm">Contact email</span>
+                </div>
+                <p class="mt-5 break-words text-base font-semibold">
+                    @(Model.User?.Email ?? "Not available")
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+        <div class="flex items-start gap-4">
+            <div class="rounded-xl bg-blue-500/10 p-3 text-blue-400">
+                <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+            </div>
+            <div>
+                <h2 class="font-bold">Training overview</h2>
+                <p class="mt-2 text-sm leading-6 text-zinc-400">
+                    This page currently displays the client's account and available fitness profile
+                    information. Workout plans, nutrition plans, progress measurements, and training
+                    history can be connected as those modules are implemented.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+}

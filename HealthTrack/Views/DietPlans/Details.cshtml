@@ -1,0 +1,189 @@
+﻿@model HealthTrack.Models.DietPlan
+
+@{
+    ViewData["Title"] = "Diet Plan Details";
+    var totalCalories = Model.Meals.Sum(m => m.Calories);
+    var totalProtein = Model.Meals.Sum(m => m.ProteinGrams);
+    var totalCarbs = Model.Meals.Sum(m => m.CarbsGrams);
+    var totalFat = Model.Meals.Sum(m => m.FatGrams);
+}
+
+<div class="space-y-6 text-zinc-100">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <a asp-action="Index" class="text-sm text-zinc-400 hover:text-white">← Back to diet plans</a>
+            <h1 class="mt-4 text-3xl font-bold text-white">@Model.Title</h1>
+            <p class="mt-2 text-sm text-zinc-400">@Model.Goal · @Model.DurationWeeks weeks</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id"
+               class="rounded-xl border border-zinc-700 px-4 py-3 text-sm font-semibold text-white hover:bg-zinc-900">
+                Edit plan
+            </a>
+            <a asp-action="Assign" asp-route-id="@Model.Id"
+               class="rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-500">
+                Assign clients
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <h2 class="font-semibold text-white">About this plan</h2>
+            <p class="mt-3 whitespace-pre-line text-sm leading-6 text-zinc-400">@Model.Description</p>
+        </div>
+    }
+
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
+        <h2 class="text-lg font-semibold text-white">Daily nutrition targets</h2>
+
+        <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div class="rounded-xl border border-zinc-800 bg-black/40 p-4">
+                <p class="text-xs text-zinc-500">Calories</p>
+                <p class="mt-2 text-2xl font-bold text-white">@Model.DailyCalorieTarget.ToString("N0")</p>
+                <p class="text-xs text-zinc-500">kcal / day</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 bg-black/40 p-4">
+                <p class="text-xs text-zinc-500">Protein</p>
+                <p class="mt-2 text-2xl font-bold text-white">@Model.DailyProteinTarget.ToString("0.#") g</p>
+                <p class="text-xs text-zinc-500">per day</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 bg-black/40 p-4">
+                <p class="text-xs text-zinc-500">Carbohydrates</p>
+                <p class="mt-2 text-2xl font-bold text-white">@Model.DailyCarbsTarget.ToString("0.#") g</p>
+                <p class="text-xs text-zinc-500">per day</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 bg-black/40 p-4">
+                <p class="text-xs text-zinc-500">Fat</p>
+                <p class="mt-2 text-2xl font-bold text-white">@Model.DailyFatTarget.ToString("0.#") g</p>
+                <p class="text-xs text-zinc-500">per day</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.DietaryPreference))
+        {
+            <p class="mt-4 text-sm text-zinc-400">
+                Dietary preference:
+                <span class="font-medium text-zinc-200">@Model.DietaryPreference</span>
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Instructions))
+        {
+            <div class="mt-5 border-t border-zinc-800 pt-4">
+                <h3 class="text-sm font-semibold text-white">Trainer instructions</h3>
+                <p class="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-400">@Model.Instructions</p>
+            </div>
+        }
+    </section>
+
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-semibold text-white">Meal entries</h2>
+                <p class="mt-1 text-sm text-zinc-500">@Model.Meals.Count entries in this plan</p>
+            </div>
+        </div>
+
+        @if (!Model.Meals.Any())
+        {
+            <p class="mt-5 rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+                No meals have been added to this plan.
+            </p>
+        }
+        else
+        {
+            <div class="mt-5 space-y-3">
+                @foreach (var meal in Model.Meals.OrderBy(m => m.Order).ThenBy(m => m.Id))
+                {
+                    <article class="rounded-xl border border-zinc-800 bg-black/30 p-4">
+                        <div class="flex flex-col justify-between gap-3 sm:flex-row">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wide text-red-400">@meal.MealType</span>
+                                <h3 class="mt-1 font-semibold text-white">@meal.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(meal.PortionSize))
+                                {
+                                    <p class="mt-1 text-sm text-zinc-400">Portion: @meal.PortionSize</p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(meal.Notes))
+                                {
+                                    <p class="mt-2 text-sm text-zinc-500">@meal.Notes</p>
+                                }
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-x-5 gap-y-2 text-sm sm:min-w-44">
+                                <span class="text-zinc-500">Calories</span>
+                                <span class="text-right text-white">@meal.Calories kcal</span>
+                                <span class="text-zinc-500">Protein</span>
+                                <span class="text-right text-white">@meal.ProteinGrams.ToString("0.#") g</span>
+                                <span class="text-zinc-500">Carbs</span>
+                                <span class="text-right text-white">@meal.CarbsGrams.ToString("0.#") g</span>
+                                <span class="text-zinc-500">Fat</span>
+                                <span class="text-right text-white">@meal.FatGrams.ToString("0.#") g</span>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="mt-5 rounded-xl border border-zinc-800 bg-black/40 p-4">
+                <h3 class="text-sm font-semibold text-white">Meal-entry totals</h3>
+                <p class="mt-2 text-sm leading-6 text-zinc-400">
+                    @totalCalories kcal · @totalProtein.ToString("0.#") g protein ·
+                    @totalCarbs.ToString("0.#") g carbs · @totalFat.ToString("0.#") g fat
+                </p>
+                <p class="mt-2 text-xs text-zinc-500">
+                    These totals reflect all entries in the plan, not necessarily one day's intake if the plan contains multiple days.
+                </p>
+            </div>
+        }
+    </section>
+
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
+        <h2 class="text-lg font-semibold text-white">Assigned clients</h2>
+        <p class="mt-1 text-sm text-zinc-500">@Model.Assignments.Count assignments</p>
+
+        @if (!Model.Assignments.Any())
+        {
+            <p class="mt-5 text-sm text-zinc-500">This plan has not been assigned to any clients yet.</p>
+        }
+        else
+        {
+            <div class="mt-4 divide-y divide-zinc-800">
+                @foreach (var assignment in Model.Assignments)
+                {
+                    <div class="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                        <div>
+                            <p class="font-medium text-white">@assignment.Client.User.FullName</p>
+                            <p class="mt-1 text-sm text-zinc-500">@assignment.Client.User.Email</p>
+                            <p class="mt-1 text-xs text-zinc-500">
+                                Assigned @assignment.AssignedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                · @assignment.Status
+                            </p>
+                        </div>
+
+                        <form asp-action="RemoveAssignment" method="post"
+                              onsubmit="return confirm('Remove this diet plan from the client?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@assignment.Id" />
+                            <button type="submit"
+                                    class="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-red-900 hover:text-red-400">
+                                Remove assignment
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <p class="text-xs text-zinc-600">
+        Created @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+        @if (Model.UpdatedAt.HasValue)
+        {
+            <span> · Updated @Model.UpdatedAt.Value.ToLocalTime().ToString("dd MMM yyyy")</span>
+        }
+    </p>
+</div>

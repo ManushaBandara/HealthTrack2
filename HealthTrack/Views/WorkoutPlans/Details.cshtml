@@ -1,0 +1,163 @@
+﻿@model HealthTrack.Models.WorkoutPlan
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="space-y-6 text-zinc-100">
+    <a asp-action="Index" class="text-sm text-zinc-400 hover:text-white">
+        ← Back to workout plans
+    </a>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="rounded-xl border border-emerald-900 bg-emerald-950/40 p-4 text-sm text-emerald-300">
+            @success
+        </div>
+    }
+
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+            <div>
+                <span class="rounded-lg border border-red-900 bg-red-950/40 px-3 py-1 text-xs font-semibold text-red-300">
+                    @Model.DifficultyLevel
+                </span>
+                <h1 class="mt-4 text-3xl font-bold tracking-tight">@Model.Title</h1>
+                <p class="mt-2 text-sm text-zinc-400">@Model.Goal</p>
+                <p class="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-zinc-300">
+                    @Model.Description
+                </p>
+            </div>
+
+            <div class="flex shrink-0 flex-wrap gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id"
+                   class="rounded-xl border border-zinc-700 px-4 py-2.5 text-sm font-medium hover:bg-zinc-900">
+                    Edit plan
+                </a>
+                <a asp-action="Assign" asp-route-id="@Model.Id"
+                   class="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-500">
+                    Assign clients
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl border border-zinc-800 p-4">
+                <p class="text-xs text-zinc-500">Duration</p>
+                <p class="mt-2 text-xl font-bold">@Model.DurationWeeks weeks</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 p-4">
+                <p class="text-xs text-zinc-500">Exercises</p>
+                <p class="mt-2 text-xl font-bold">@Model.Exercises.Count</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 p-4">
+                <p class="text-xs text-zinc-500">Assigned clients</p>
+                <p class="mt-2 text-xl font-bold">@Model.Assignments.Count</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 p-4">
+                <p class="text-xs text-zinc-500">Created</p>
+                <p class="mt-2 text-sm font-semibold">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div class="border-b border-zinc-800 p-5">
+            <h2 class="text-lg font-semibold">Exercise program</h2>
+            <p class="mt-1 text-sm text-zinc-400">
+                Exercises are listed in their planned order.
+            </p>
+        </div>
+
+        @if (Model.Exercises.Count == 0)
+        {
+            <p class="p-6 text-sm text-zinc-400">No exercises have been added.</p>
+        }
+        else
+        {
+            <div class="divide-y divide-zinc-800">
+                @foreach (var exercise in Model.Exercises.OrderBy(e => e.Order))
+                {
+                    <div class="flex gap-4 p-5">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-sm font-bold text-red-400">
+                            @exercise.Order.ToString("00")
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-semibold">@exercise.Name</h3>
+                            <div class="mt-2 flex flex-wrap gap-2 text-xs text-zinc-300">
+                                <span class="rounded-lg bg-zinc-900 px-2.5 py-1.5">@exercise.Sets sets</span>
+                                <span class="rounded-lg bg-zinc-900 px-2.5 py-1.5">@exercise.Reps reps</span>
+                                <span class="rounded-lg bg-zinc-900 px-2.5 py-1.5">@exercise.RestSeconds sec rest</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(exercise.Notes))
+                            {
+                                <p class="mt-2 text-sm text-zinc-500">@exercise.Notes</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div class="flex items-center justify-between gap-4 border-b border-zinc-800 p-5">
+            <div>
+                <h2 class="text-lg font-semibold">Assigned clients</h2>
+                <p class="mt-1 text-sm text-zinc-400">
+                    Clients who currently have this plan assigned.
+                </p>
+            </div>
+            <a asp-action="Assign" asp-route-id="@Model.Id"
+               class="shrink-0 text-sm font-semibold text-red-400 hover:text-red-300">
+                Manage
+            </a>
+        </div>
+
+        @if (Model.Assignments.Count == 0)
+        {
+            <div class="p-8 text-center">
+                <p class="text-sm text-zinc-400">This plan has not been assigned yet.</p>
+                <a asp-action="Assign" asp-route-id="@Model.Id"
+                   class="mt-4 inline-flex rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold hover:bg-red-500">
+                    Assign to clients
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="divide-y divide-zinc-800">
+                @foreach (var assignment in Model.Assignments.OrderBy(a => a.Client.User.FullName))
+                {
+                    <div class="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
+                        <div>
+                            <p class="font-medium">@assignment.Client.User.FullName</p>
+                            <p class="mt-1 text-sm text-zinc-500">@assignment.Client.User.Email</p>
+                            <p class="mt-1 text-xs text-zinc-500">
+                                Assigned @assignment.AssignedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="rounded-lg border border-emerald-900 bg-emerald-950/40 px-2.5 py-1 text-xs text-emerald-300">
+                                @assignment.Status
+                            </span>
+
+                            <form asp-action="RemoveAssignment"
+                                  asp-route-id="@Model.Id"
+                                  asp-route-assignmentId="@assignment.Id"
+                                  method="post"
+                                  onsubmit="return confirm('Remove this workout assignment?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="text-xs font-semibold text-red-400 hover:text-red-300">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
