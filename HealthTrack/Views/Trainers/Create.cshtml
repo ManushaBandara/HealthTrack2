@@ -1,0 +1,132 @@
+﻿@model HealthTrack.Models.TrainerCreateViewModel
+
+@{
+    ViewData["Title"] = "Add Trainer";
+}
+
+<div class="mx-auto max-w-4xl space-y-6">
+
+    <div>
+        <a asp-action="Index"
+           class="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Back to trainers
+        </a>
+
+        <h1 class="mt-4 text-3xl font-bold text-white">Add trainer</h1>
+        <p class="mt-2 text-sm text-zinc-400">
+            Create a trainer account and configure their professional profile.
+        </p>
+    </div>
+
+    <form asp-action="Create"
+          method="post"
+          class="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="rounded-xl border border-red-900 bg-red-950/40 p-3 text-sm text-red-300">
+        </div>
+
+        <div>
+            <h2 class="font-semibold text-white">Account information</h2>
+            <p class="mt-1 text-sm text-zinc-500">
+                The trainer will use these credentials to sign in.
+            </p>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <label asp-for="FullName" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+                <input asp-for="FullName"
+                       autocomplete="name"
+                       placeholder="e.g. Alex Morgan"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500" />
+                <span asp-validation-for="FullName" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label asp-for="Email" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+                <input asp-for="Email"
+                       type="email"
+                       autocomplete="email"
+                       placeholder="trainer@example.com"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500" />
+                <span asp-validation-for="Email" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="Password" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+                <input asp-for="Password"
+                       autocomplete="new-password"
+                       placeholder="Create a password"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500" />
+                <span asp-validation-for="Password" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="ConfirmPassword" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+                <input asp-for="ConfirmPassword"
+                       autocomplete="new-password"
+                       placeholder="Repeat password"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500" />
+                <span asp-validation-for="ConfirmPassword" class="mt-1 block text-xs text-red-400"></span>
+            </div>
+        </div>
+
+        <div class="border-t border-zinc-800"></div>
+
+        <div>
+            <h2 class="font-semibold text-white">Professional profile</h2>
+            <p class="mt-1 text-sm text-zinc-500">
+                These details describe the trainer's expertise.
+            </p>
+        </div>
+
+        <div>
+            <label asp-for="Specialization" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+            <select asp-for="Specialization"
+                    class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-500">
+                <option value="">Select a specialization</option>
+                <option value="Strength Training">Strength Training</option>
+                <option value="Weight Loss">Weight Loss</option>
+                <option value="Nutrition">Nutrition</option>
+                <option value="Cardio Fitness">Cardio Fitness</option>
+                <option value="Yoga and Mobility">Yoga and Mobility</option>
+                <option value="General Fitness">General Fitness</option>
+                <option value="Sports Conditioning">Sports Conditioning</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="Specialization" class="mt-1 block text-xs text-red-400"></span>
+        </div>
+
+        <div>
+            <label asp-for="Bio" class="mb-2 block text-sm font-medium text-zinc-300">
+                Professional bio <span class="font-normal text-zinc-500">(optional)</span>
+            </label>
+            <textarea asp-for="Bio"
+                      rows="4"
+                      placeholder="Describe the trainer's experience, approach, and areas of expertise..."
+                      class="w-full resize-y rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500"></textarea>
+            <span asp-validation-for="Bio" class="mt-1 block text-xs text-red-400"></span>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:justify-end">
+            <a asp-action="Index"
+               class="rounded-xl border border-zinc-800 px-5 py-3 text-center text-sm font-medium text-zinc-300 hover:bg-zinc-900">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-400">
+                <i data-lucide="user-plus" class="h-4 w-4"></i>
+                Create trainer
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

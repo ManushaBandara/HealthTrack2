@@ -1,0 +1,428 @@
+﻿
+@model HealthTrack.Models.AdminUsersViewModel
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="space-y-6">
+
+    <!-- Page heading -->
+    <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+            <p class="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
+                Administration / Users
+            </p>
+
+            <h1 class="text-3xl font-semibold tracking-tight text-white">
+                Manage users<span class="text-red-500">.</span>
+            </h1>
+
+            <p class="mt-2 text-sm text-zinc-400">
+                Search accounts, manage roles, and control access to HealthTrack.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 text-sm text-zinc-400">
+            <i data-lucide="users" class="h-4 w-4"></i>
+            <span>@Model.TotalUsers matching accounts</span>
+        </div>
+    </section>
+
+    <!-- Feedback -->
+    @if (TempData["Success"] is string success)
+    {
+        <div role="status"
+             class="flex items-start gap-3 rounded-md border border-green-900/70 bg-green-950/30 p-4 text-sm text-green-300">
+            <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            <p>@success</p>
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div role="alert"
+             class="flex items-start gap-3 rounded-md border border-red-900/70 bg-red-950/30 p-4 text-sm text-red-300">
+            <i data-lucide="alert-circle" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            <p>@error</p>
+        </div>
+    }
+
+    <!-- Search and filters -->
+    <section class="rounded-lg border border-zinc-800 bg-zinc-950 p-4 sm:p-5">
+        <form asp-controller="Users"
+              asp-action="Index"
+              method="get"
+              class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_auto_auto]">
+
+            <div class="relative">
+                <i data-lucide="search"
+                   class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500">
+                </i>
+
+                <input type="search"
+                       name="search"
+                       value="@Model.Search"
+                       placeholder="Search name or email..."
+                       aria-label="Search users"
+                       class="w-full rounded-md border border-zinc-800 bg-black py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-zinc-600" />
+            </div>
+
+            <select name="role"
+                    aria-label="Filter by role"
+                    class="w-full rounded-md border border-zinc-800 bg-black px-3 py-2.5 text-sm text-zinc-300 outline-none focus:border-zinc-600">
+                <option value="">All roles</option>
+                <option value="Admin" selected="@(Model.RoleFilter == "Admin")">Admin</option>
+                <option value="Trainer" selected="@(Model.RoleFilter == "Trainer")">Trainer</option>
+                <option value="Client" selected="@(Model.RoleFilter == "Client")">Client</option>
+            </select>
+
+            <select name="status"
+                    aria-label="Filter by account status"
+                    class="w-full rounded-md border border-zinc-800 bg-black px-3 py-2.5 text-sm text-zinc-300 outline-none focus:border-zinc-600">
+                <option value="">All statuses</option>
+                <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                <option value="Locked" selected="@(Model.StatusFilter == "Locked")">Locked</option>
+            </select>
+
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500">
+                <i data-lucide="search" class="h-4 w-4"></i>
+                Search
+            </button>
+
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="inline-flex items-center justify-center gap-2 rounded-md border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900 hover:text-white">
+                Reset
+            </a>
+        </form>
+    </section>
+
+    <!-- User table -->
+    <section class="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-5 py-4">
+            <div>
+                <h2 class="text-sm font-semibold text-white">
+                    All accounts
+                </h2>
+                <p class="mt-1 text-xs text-zinc-500">
+                    Manage account access and platform roles.
+                </p>
+            </div>
+
+            <span class="rounded border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400">
+                Page @Model.CurrentPage of @Math.Max(1, Model.TotalPages)
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[980px] text-left">
+                <thead>
+                    <tr class="border-b border-zinc-800 bg-black/40">
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">User</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Role</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Account status</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Email</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Joined</th>
+                        <th class="px-5 py-3 text-right text-xs font-medium text-zinc-500">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-zinc-800">
+
+                    @if (Model.Users.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="px-5 py-16 text-center">
+                                <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-md bg-zinc-900 text-zinc-500">
+                                    <i data-lucide="users" class="h-5 w-5"></i>
+                                </div>
+
+                                <p class="mt-4 text-sm font-medium text-white">
+                                    No users found
+                                </p>
+
+                                <p class="mt-1 text-xs text-zinc-500">
+                                    Try changing your search or filters.
+                                </p>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in Model.Users)
+                        {
+                            var initials = string.Join(
+                            "",
+                            user.FullName
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(2)
+                            .Select(part => part[..1].ToUpperInvariant()));
+
+                            var isCurrentUser =
+                            user.Id == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                            <tr class="transition hover:bg-zinc-900/40">
+
+                                <!-- User -->
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-xs font-semibold text-zinc-200">
+                                            @(string.IsNullOrWhiteSpace(initials) ? "U" : initials)
+                                        </div>
+
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-2">
+                                                <p class="max-w-[220px] truncate text-sm font-medium text-white">
+                                                    @user.FullName
+                                                </p>
+
+                                                @if (isCurrentUser)
+                                                {
+                                                    <span class="rounded border border-zinc-700 px-1.5 py-0.5 text-[9px] text-zinc-400">
+                                                        YOU
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <p class="mt-1 max-w-[240px] truncate text-xs text-zinc-500">
+                                                @user.Email
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Role -->
+                                <td class="px-5 py-4">
+                                    @{
+                                        var roleClass = user.Role switch
+                                        {
+                                            "Admin" => "border-red-900/70 bg-red-950/40 text-red-300",
+                                            "Trainer" => "border-yellow-900/70 bg-yellow-950/30 text-yellow-300",
+                                            "Client" => "border-zinc-700 bg-zinc-900 text-zinc-300",
+                                            _ => "border-zinc-700 bg-zinc-900 text-zinc-400"
+                                        };
+                                    }
+
+                                    <span class="inline-flex rounded border px-2 py-1 text-xs font-medium @roleClass">
+                                        @user.Role
+                                    </span>
+                                </td>
+
+                                <!-- Status -->
+                                <td class="px-5 py-4">
+                                    @if (user.IsLockedOut)
+                                    {
+                                        <span class="inline-flex items-center gap-2 text-xs text-red-400">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                            Locked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-2 text-xs text-green-400">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-green-400"></span>
+                                            Active
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- Email status -->
+                                <td class="px-5 py-4">
+                                    @if (user.EmailConfirmed)
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 text-xs text-zinc-300">
+                                            <i data-lucide="check-circle-2" class="h-3.5 w-3.5 text-green-400"></i>
+                                            Verified
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 text-xs text-zinc-500">
+                                            <i data-lucide="clock-3" class="h-3.5 w-3.5"></i>
+                                            Unverified
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- Joined -->
+                                <td class="px-5 py-4">
+                                    <p class="text-xs text-zinc-300">
+                                        @user.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                    </p>
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-2">
+
+                                        @if (!isCurrentUser)
+                                        {
+                                            <!-- Change role -->
+                                            <form asp-controller="Users"
+                                                  asp-action="ChangeRole"
+                                                  method="post"
+                                                  class="flex items-center gap-1.5">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <input type="hidden" name="search" value="@Model.Search" />
+                                                <input type="hidden" name="role" value="@Model.RoleFilter" />
+                                                <input type="hidden" name="status" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="page" value="@Model.CurrentPage" />
+
+                                                <select name="newRole"
+                                                        aria-label="Change role for @user.FullName"
+                                                        class="max-w-[105px] rounded-md border border-zinc-800 bg-black px-2 py-2 text-xs text-zinc-300 outline-none focus:border-zinc-600">
+                                                    <option value="Client" selected="@(user.Role == "Client")">Client</option>
+                                                    <option value="Trainer" selected="@(user.Role == "Trainer")">Trainer</option>
+                                                    <option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
+                                                </select>
+
+                                                <button type="submit"
+                                                        title="Save role"
+                                                        aria-label="Save role for @user.FullName"
+                                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 text-zinc-400 transition hover:border-yellow-800 hover:text-yellow-400">
+                                                    <i data-lucide="save" class="h-4 w-4"></i>
+                                                </button>
+                                            </form>
+
+                                            <!-- Lock / unlock -->
+                                            <form asp-controller="Users"
+                                                  asp-action="ToggleLock"
+                                                  method="post"
+                                                  onsubmit="return confirm('@(user.IsLockedOut ? "Unlock" : "Lock") this user account?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <input type="hidden" name="search" value="@Model.Search" />
+                                                <input type="hidden" name="role" value="@Model.RoleFilter" />
+                                                <input type="hidden" name="status" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="page" value="@Model.CurrentPage" />
+
+                                                <button type="submit"
+                                                        title="@(user.IsLockedOut ? "Unlock account" : "Lock account")"
+                                                        aria-label="@(user.IsLockedOut ? "Unlock" : "Lock") @user.FullName"
+                                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 text-zinc-400 transition hover:border-yellow-800 hover:text-yellow-400">
+                                                    <i data-lucide="@(user.IsLockedOut ? "lock-open" : "lock")" class="h-4 w-4"></i>
+                                                </button>
+                                            </form>
+
+                                            <!-- Delete -->
+                                            <form asp-controller="Users"
+                                                  asp-action="Delete"
+                                                  method="post"
+                                                  onsubmit="return confirm('Permanently delete this account? This action cannot be undone.');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                <input type="hidden" name="search" value="@Model.Search" />
+                                                <input type="hidden" name="role" value="@Model.RoleFilter" />
+                                                <input type="hidden" name="status" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="page" value="@Model.CurrentPage" />
+
+                                                <button type="submit"
+                                                        title="Delete account"
+                                                        aria-label="Delete @user.FullName"
+                                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 text-zinc-500 transition hover:border-red-900 hover:bg-red-950/40 hover:text-red-400">
+                                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-xs text-zinc-600">
+                                                Your account
+                                            </span>
+                                        }
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col justify-between gap-3 border-t border-zinc-800 px-5 py-4 sm:flex-row sm:items-center">
+
+            <p class="text-xs text-zinc-500">
+                @if (Model.TotalUsers == 0)
+                {
+                    <text>No matching accounts</text>
+                }
+                else
+                {
+                    var firstItem = ((Model.CurrentPage - 1) * 10) + 1;
+                    var lastItem = Math.Min(Model.CurrentPage * 10, Model.TotalUsers);
+
+                    <text>Showing @firstItem–@lastItem of @Model.TotalUsers users</text>
+                }
+            </p>
+
+            <div class="flex items-center gap-2">
+
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-controller="Users"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-role="@Model.RoleFilter"
+                       asp-route-status="@Model.StatusFilter"
+                       asp-route-page="@(Model.CurrentPage - 1)"
+                       class="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-900">
+                        <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
+                        Previous
+                    </a>
+                }
+                else
+                {
+                    <span class="inline-flex items-center gap-1 rounded-md border border-zinc-900 px-3 py-2 text-xs text-zinc-700">
+                        <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
+                        Previous
+                    </span>
+                }
+
+                <span class="px-2 text-xs text-zinc-500">
+                    @Model.CurrentPage / @Math.Max(1, Model.TotalPages)
+                </span>
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a asp-controller="Users"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-role="@Model.RoleFilter"
+                       asp-route-status="@Model.StatusFilter"
+                       asp-route-page="@(Model.CurrentPage + 1)"
+                       class="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-900">
+                        Next
+                        <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+                    </a>
+                }
+                else
+                {
+                    <span class="inline-flex items-center gap-1 rounded-md border border-zinc-900 px-3 py-2 text-xs text-zinc-700">
+                        Next
+                        <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+                    </span>
+                }
+
+            </div>
+        </div>
+    </section>
+
+    <p class="text-xs leading-5 text-zinc-600">
+        Account changes are applied immediately. Verify the selected account and role before saving.
+    </p>
+
+</div>
+

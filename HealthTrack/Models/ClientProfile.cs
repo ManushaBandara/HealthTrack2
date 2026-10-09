@@ -17,4 +17,8 @@ public class ClientProfile
     public int? TrainerId { get; set; }
 
     public TrainerProfile? Trainer { get; set; }
+
+    public string? RequestedTrainerUserId { get; set; }
+
+    public string TrainerRequestStatus { get; set; } = "None";
 }

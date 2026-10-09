@@ -1,0 +1,103 @@
+﻿@model HealthTrack.Models.TrainerEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Trainer";
+}
+
+<div class="mx-auto max-w-3xl space-y-6">
+
+    <div>
+        <a asp-action="Index"
+           class="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Back to trainers
+        </a>
+
+        <h1 class="mt-4 text-3xl font-bold text-white">Edit trainer</h1>
+        <p class="mt-2 text-sm text-zinc-400">
+            Update the trainer's account name and professional information.
+        </p>
+    </div>
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="rounded-xl border border-red-900 bg-red-950/40 p-3 text-sm text-red-300">
+            @error
+        </div>
+    }
+
+    <form asp-action="Edit"
+          method="post"
+          class="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="UserId" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="rounded-xl border border-red-900 bg-red-950/40 p-3 text-sm text-red-300">
+        </div>
+
+        <div>
+            <label asp-for="FullName" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+            <input asp-for="FullName"
+                   class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-500" />
+            <span asp-validation-for="FullName" class="mt-1 block text-xs text-red-400"></span>
+        </div>
+
+        <div>
+            <label asp-for="Email" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+            <input asp-for="Email"
+                   readonly
+                   class="w-full cursor-not-allowed rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-500 outline-none" />
+            <p class="mt-1 text-xs text-zinc-500">
+                Email is read-only on this page.
+            </p>
+        </div>
+
+        <div class="border-t border-zinc-800"></div>
+
+        <div>
+            <label asp-for="Specialization" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+            <select asp-for="Specialization"
+                    class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none focus:border-red-500">
+                <option value="">Select a specialization</option>
+                <option value="Strength Training">Strength Training</option>
+                <option value="Weight Loss">Weight Loss</option>
+                <option value="Nutrition">Nutrition</option>
+                <option value="Cardio Fitness">Cardio Fitness</option>
+                <option value="Yoga and Mobility">Yoga and Mobility</option>
+                <option value="General Fitness">General Fitness</option>
+                <option value="Sports Conditioning">Sports Conditioning</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="Specialization" class="mt-1 block text-xs text-red-400"></span>
+        </div>
+
+        <div>
+            <label asp-for="Bio" class="mb-2 block text-sm font-medium text-zinc-300"></label>
+            <textarea asp-for="Bio"
+                      rows="5"
+                      placeholder="Professional experience and areas of expertise..."
+                      class="w-full resize-y rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500"></textarea>
+            <span asp-validation-for="Bio" class="mt-1 block text-xs text-red-400"></span>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:justify-end">
+            <a asp-action="Index"
+               class="rounded-xl border border-zinc-800 px-5 py-3 text-center text-sm font-medium text-zinc-300 hover:bg-zinc-900">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-400">
+                <i data-lucide="save" class="h-4 w-4"></i>
+                Save changes
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,49 +1,637 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Admin Dashboard";
+
+    var adminName = ViewBag.FullName as string
+        ?? User.Identity?.Name
+        ?? "Administrator";
+
+    var firstName = adminName
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .FirstOrDefault() ?? "Administrator";
+
+    var today = DateTime.Now.ToString("dddd, dd MMMM yyyy");
 }
 
-<div class="space-y-6">
-    <div>
-        <h1 class="text-2xl font-bold text-gray-900">
-            Admin Dashboard
-        </h1>
+<div class="space-y-8">
 
-        <p class="mt-1 text-gray-500">
-            Manage HealthTrack users, trainers, clients and system activity.
+    <!-- Page heading -->
+    <section class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+            <p class="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
+                Administration / Overview
+            </p>
+
+            <h1 class="text-3xl font-semibold tracking-tight text-white">
+                Platform overview<span class="text-red-500">.</span>
+            </h1>
+
+            <p class="mt-2 text-sm text-zinc-400">
+                Welcome back, @firstName. Here's what's happening at HealthTrack.
+            </p>
+
+            <p class="mt-2 text-xs text-zinc-600">
+                <i data-lucide="calendar-days" class="mr-1 inline h-3.5 w-3.5"></i>
+                @today
+            </p>
+        </div>
+
+        <a asp-controller="Users"
+           asp-action="Index"
+           class="inline-flex w-fit items-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500">
+            <i data-lucide="users" class="h-4 w-4"></i>
+            Manage users
+        </a>
+    </section>
+
+    <!-- Platform statistics -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <!-- Total users -->
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Total users</p>
+                <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300">
+                    <i data-lucide="users-round" class="h-[18px] w-[18px]"></i>
+                </div>
+            </div>
+
+            <p class="mt-5 text-3xl font-semibold tracking-tight text-white">
+                248
+            </p>
+
+            <div class="mt-3 flex items-center gap-2 text-xs">
+                <span class="text-green-400">+18 this month</span>
+                <span class="text-zinc-600">Demo data</span>
+            </div>
+        </div>
+
+        <!-- Trainers -->
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Active trainers</p>
+                <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300">
+                    <i data-lucide="user-round-check" class="h-[18px] w-[18px]"></i>
+                </div>
+            </div>
+
+            <p class="mt-5 text-3xl font-semibold tracking-tight text-white">
+                16
+            </p>
+
+            <div class="mt-3 flex items-center gap-2 text-xs">
+                <span class="text-zinc-300">14 assigned</span>
+                <span class="text-zinc-600">2 unassigned</span>
+            </div>
+        </div>
+
+        <!-- Clients -->
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Registered clients</p>
+                <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300">
+                    <i data-lucide="heart-pulse" class="h-[18px] w-[18px]"></i>
+                </div>
+            </div>
+
+            <p class="mt-5 text-3xl font-semibold tracking-tight text-white">
+                226
+            </p>
+
+            <div class="mt-3 flex items-center gap-2 text-xs">
+                <span class="text-zinc-400">91% of all users</span>
+            </div>
+        </div>
+
+        <!-- Appointments -->
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Appointments</p>
+                <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-yellow-400">
+                    <i data-lucide="calendar-check" class="h-[18px] w-[18px]"></i>
+                </div>
+            </div>
+
+            <p class="mt-5 text-3xl font-semibold tracking-tight text-white">
+                32
+            </p>
+
+            <div class="mt-3 flex items-center gap-2 text-xs">
+                <span class="text-yellow-400">7 upcoming</span>
+                <span class="text-zinc-600">Today</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics -->
+    <section class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+
+        <!-- Registration chart -->
+        <div class="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 xl:col-span-2">
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-5 py-5 sm:px-6">
+                <div>
+                    <h2 class="text-base font-semibold text-white">
+                        Registration activity
+                    </h2>
+                    <p class="mt-1 text-sm text-zinc-500">
+                        New accounts registered over the last 6 months
+                    </p>
+                </div>
+
+                <span class="rounded border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400">
+                    6 months
+                </span>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <div class="mb-5 flex items-end justify-between">
+                    <div>
+                        <p class="text-xs text-zinc-500">New registrations</p>
+                        <p class="mt-1 text-3xl font-semibold text-white">
+                            94
+                            <span class="ml-1 text-sm font-normal text-zinc-500">
+                                accounts
+                            </span>
+                        </p>
+                    </div>
+
+                    <span class="text-xs text-zinc-500">
+                        Illustrative figures
+                    </span>
+                </div>
+
+                <div class="relative h-[270px] w-full">
+                    <canvas id="registrationChart"
+                            role="img"
+                            aria-label="Bar chart of monthly registrations">
+                    </canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- User distribution -->
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950">
+
+            <div class="border-b border-zinc-800 px-5 py-5">
+                <h2 class="text-base font-semibold text-white">
+                    User distribution
+                </h2>
+                <p class="mt-1 text-sm text-zinc-500">
+                    Accounts by platform role
+                </p>
+            </div>
+
+            <div class="p-5">
+                <div class="relative mx-auto h-[190px] max-w-[260px]">
+                    <canvas id="roleChart"
+                            role="img"
+                            aria-label="Doughnut chart showing client, trainer and admin accounts">
+                    </canvas>
+                </div>
+
+                <div class="mt-6 space-y-4">
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="h-2.5 w-2.5 rounded-sm bg-red-500"></span>
+                            <span class="text-sm text-zinc-300">Clients</span>
+                        </div>
+                        <span class="text-sm font-medium text-white">226</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="h-2.5 w-2.5 rounded-sm bg-yellow-400"></span>
+                            <span class="text-sm text-zinc-300">Trainers</span>
+                        </div>
+                        <span class="text-sm font-medium text-white">16</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="h-2.5 w-2.5 rounded-sm bg-zinc-500"></span>
+                            <span class="text-sm text-zinc-300">Administrators</span>
+                        </div>
+                        <span class="text-sm font-medium text-white">6</span>
+                    </div>
+
+                </div>
+
+                <a asp-controller="Users"
+                   asp-action="Index"
+                   class="mt-6 flex items-center justify-center gap-2 rounded-md border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900 hover:text-white">
+                    View all users
+                    <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Operations -->
+    <section class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+
+        <!-- Recent registrations -->
+        <div class="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 lg:col-span-2">
+
+            <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-5">
+                <div>
+                    <h2 class="text-base font-semibold text-white">
+                        Recent registrations
+                    </h2>
+                    <p class="mt-1 text-sm text-zinc-500">
+                        Latest accounts added to HealthTrack
+                    </p>
+                </div>
+
+                <a asp-controller="Users"
+                   asp-action="Index"
+                   class="text-sm font-medium text-yellow-400 transition hover:text-yellow-300">
+                    All users
+                    <i data-lucide="arrow-up-right" class="ml-1 inline h-3.5 w-3.5"></i>
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[540px] text-left">
+                    <thead>
+                        <tr class="border-b border-zinc-800 bg-black/40">
+                            <th class="px-5 py-3 text-xs font-medium text-zinc-500">User</th>
+                            <th class="px-5 py-3 text-xs font-medium text-zinc-500">Role</th>
+                            <th class="px-5 py-3 text-xs font-medium text-zinc-500">Status</th>
+                            <th class="px-5 py-3 text-xs font-medium text-zinc-500">Registered</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-zinc-800">
+
+                        <tr class="transition hover:bg-zinc-900/50">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-white">
+                                        JS
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">Jamie Silva</p>
+                                        <p class="mt-1 text-xs text-zinc-500">jamie@example.com</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="text-sm text-zinc-300">Client</span>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-green-400">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-green-400"></span>
+                                    Active
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-xs text-zinc-500">Today</td>
+                        </tr>
+
+                        <tr class="transition hover:bg-zinc-900/50">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-white">
+                                        AP
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">Alex Perera</p>
+                                        <p class="mt-1 text-xs text-zinc-500">alex@example.com</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="text-sm text-zinc-300">Trainer</span>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-green-400">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-green-400"></span>
+                                    Active
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-xs text-zinc-500">Yesterday</td>
+                        </tr>
+
+                        <tr class="transition hover:bg-zinc-900/50">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-white">
+                                        NK
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">Nimal Kumara</p>
+                                        <p class="mt-1 text-xs text-zinc-500">nimal@example.com</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="text-sm text-zinc-300">Client</span>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-green-400">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-green-400"></span>
+                                    Active
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-xs text-zinc-500">2 days ago</td>
+                        </tr>
+
+                        <tr class="transition hover:bg-zinc-900/50">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-white">
+                                        DM
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">Dilan Madushan</p>
+                                        <p class="mt-1 text-xs text-zinc-500">dilan@example.com</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="text-sm text-zinc-300">Client</span>
+                            </td>
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-green-400">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-green-400"></span>
+                                    Active
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-xs text-zinc-500">3 days ago</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="border-t border-zinc-800 px-5 py-4">
+                <p class="text-xs text-zinc-600">
+                    Illustrative records — connect this table to registered users.
+                </p>
+            </div>
+        </div>
+
+        <!-- Admin shortcuts -->
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950">
+
+            <div class="border-b border-zinc-800 px-5 py-5">
+                <h2 class="text-base font-semibold text-white">
+                    Administration
+                </h2>
+                <p class="mt-1 text-sm text-zinc-500">
+                    Common management tasks
+                </p>
+            </div>
+
+            <div class="divide-y divide-zinc-800 px-5">
+
+                <a asp-controller="Users"
+                   asp-action="Index"
+                   class="group flex items-center gap-3 py-4">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 transition group-hover:text-red-400">
+                        <i data-lucide="users" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-white">Manage users</p>
+                        <p class="mt-1 text-xs text-zinc-500">Accounts and roles</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="h-4 w-4 text-zinc-600"></i>
+                </a>
+
+                <a asp-controller="Trainers"
+                   asp-action="Index"
+                   class="group flex items-center gap-3 py-4">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 transition group-hover:text-red-400">
+                        <i data-lucide="user-round-check" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-white">Manage trainers</p>
+                        <p class="mt-1 text-xs text-zinc-500">Assignments and profiles</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="h-4 w-4 text-zinc-600"></i>
+                </a>
+
+                <a asp-controller="Clients"
+                   asp-action="Index"
+                   class="group flex items-center gap-3 py-4">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 transition group-hover:text-red-400">
+                        <i data-lucide="heart-pulse" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-white">Manage clients</p>
+                        <p class="mt-1 text-xs text-zinc-500">Profiles and assignments</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="h-4 w-4 text-zinc-600"></i>
+                </a>
+
+                <a asp-controller="Appointments"
+                   asp-action="Index"
+                   class="group flex items-center gap-3 py-4">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 transition group-hover:text-red-400">
+                        <i data-lucide="calendar-days" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-white">Appointments</p>
+                        <p class="mt-1 text-xs text-zinc-500">Scheduled sessions</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="h-4 w-4 text-zinc-600"></i>
+                </a>
+
+                <a asp-controller="Reports"
+                   asp-action="Index"
+                   class="group flex items-center gap-3 py-4">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 transition group-hover:text-red-400">
+                        <i data-lucide="chart-no-axes-combined" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-white">Reports</p>
+                        <p class="mt-1 text-xs text-zinc-500">Platform analytics</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="h-4 w-4 text-zinc-600"></i>
+                </a>
+
+                <a asp-controller="SystemActivity"
+                   asp-action="Index"
+                   class="group flex items-center gap-3 py-4">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-zinc-300 transition group-hover:text-red-400">
+                        <i data-lucide="activity" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-white">System activity</p>
+                        <p class="mt-1 text-xs text-zinc-500">Review system events</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="h-4 w-4 text-zinc-600"></i>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer note -->
+    <footer class="border-t border-zinc-800 pt-4">
+        <p class="text-xs text-zinc-600">
+            HealthTrack Administration
+            <span class="mx-2">/</span>
+            Dashboard statistics are illustrative until connected to live data.
         </p>
-    </div>
+    </footer>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Total Clients</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">128</p>
-        </div>
-
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Trainers</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">18</p>
-        </div>
-
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Appointments</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">42</p>
-        </div>
-
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-gray-500">Active Plans</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900">96</p>
-        </div>
-
-    </div>
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-gray-900">
-            System Overview
-        </h2>
-
-        <p class="mt-2 text-sm text-gray-500">
-            HealthTrack administration and monitoring will appear here.
-        </p>
-    </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        (() => {
+            const registrationCanvas =
+                document.getElementById('registrationChart');
+
+            if (registrationCanvas && typeof Chart !== 'undefined') {
+                new Chart(registrationCanvas, {
+                    type: 'bar',
+
+                    data: {
+                        labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+
+                        datasets: [{
+                            label: 'New registrations',
+                            data: [12, 18, 14, 21, 13, 16],
+                            backgroundColor: [
+                                '#3f3f46',
+                                '#3f3f46',
+                                '#3f3f46',
+                                '#3f3f46',
+                                '#3f3f46',
+                                '#dc2626'
+                            ],
+                            hoverBackgroundColor: '#ef4444',
+                            borderRadius: 3,
+                            borderSkipped: false,
+                            maxBarThickness: 38
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#d4d4d8',
+                                borderColor: '#3f3f46',
+                                borderWidth: 1,
+                                padding: 12,
+                                displayColors: false,
+
+                                callbacks: {
+                                    label: context =>
+                                        `${context.raw} new registrations`
+                                }
+                            }
+                        },
+
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                border: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#71717a',
+                                    font: {
+                                        family: 'Inter',
+                                        size: 11
+                                    }
+                                }
+                            },
+
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 25,
+
+                                ticks: {
+                                    stepSize: 5,
+                                    color: '#71717a',
+                                    padding: 8,
+                                    precision: 0
+                                },
+
+                                grid: {
+                                    color: '#27272a',
+                                    drawTicks: false
+                                },
+
+                                border: {
+                                    display: false
+                                }
+                            }
+                        },
+
+                        animation: {
+                            duration: 400
+                        }
+                    }
+                });
+            }
+
+            const roleCanvas = document.getElementById('roleChart');
+
+            if (roleCanvas && typeof Chart !== 'undefined') {
+                new Chart(roleCanvas, {
+                    type: 'doughnut',
+
+                    data: {
+                        labels: ['Clients', 'Trainers', 'Administrators'],
+
+                        datasets: [{
+                            data: [226, 16, 6],
+                            backgroundColor: [
+                                '#ef4444',
+                                '#facc15',
+                                '#52525b'
+                            ],
+                            hoverOffset: 4,
+                            borderColor: '#09090b',
+                            borderWidth: 4
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '76%',
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                backgroundColor: '#18181b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#d4d4d8',
+                                borderColor: '#3f3f46',
+                                borderWidth: 1,
+                                padding: 10
+                            }
+                        },
+
+                        animation: {
+                            duration: 400
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+}
+

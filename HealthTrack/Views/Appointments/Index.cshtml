@@ -1,0 +1,342 @@
+﻿@model HealthTrack.Models.AdminAppointmentsViewModel
+
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="space-y-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.25em] text-red-400">
+                Administration
+            </p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-white">
+                Appointments
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                Review bookings, manage schedules, and coordinate trainers.
+            </p>
+        </div>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3">
+            <p class="text-xs text-zinc-500">Showing up to 200 matching records</p>
+            <p class="mt-1 text-lg font-semibold text-white">
+                @Model.Appointments.Count appointments
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="rounded-xl border border-emerald-900 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-300">
+            @success
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="rounded-xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-300">
+            @error
+        </div>
+    }
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">All appointments</p>
+            <p class="mt-3 text-3xl font-bold text-white">@Model.TotalAppointments</p>
+            <p class="mt-2 text-xs text-zinc-500">Total recorded bookings</p>
+        </div>
+        <div class="rounded-2xl border border-amber-900/50 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Awaiting approval</p>
+            <p class="mt-3 text-3xl font-bold text-amber-300">@Model.PendingAppointments</p>
+            <p class="mt-2 text-xs text-zinc-500">Requests needing review</p>
+        </div>
+        <div class="rounded-2xl border border-red-900/50 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Upcoming sessions</p>
+            <p class="mt-3 text-3xl font-bold text-red-400">@Model.UpcomingAppointments</p>
+            <p class="mt-2 text-xs text-zinc-500">Approved future appointments</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <p class="text-sm text-zinc-400">Completed sessions</p>
+            <p class="mt-3 text-3xl font-bold text-emerald-300">@Model.CompletedAppointments</p>
+            <p class="mt-2 text-xs text-zinc-500">Finished appointments</p>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="Appointments" asp-action="Index"
+          class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+            <div class="xl:col-span-2">
+                <label for="search" class="mb-2 block text-xs font-medium text-zinc-400">
+                    Search client or trainer
+                </label>
+                <input id="search" name="search" value="@Model.Search"
+                       placeholder="Name or email"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-red-500 focus:outline-none" />
+            </div>
+
+            <div>
+                <label for="status" class="mb-2 block text-xs font-medium text-zinc-400">
+                    Status
+                </label>
+                <select id="status" name="status"
+                        class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-3 text-sm text-white focus:border-red-500 focus:outline-none">
+                    <option value="">All statuses</option>
+                    @foreach (var item in new[] { "Pending", "Approved", "Rejected", "Cancelled", "Completed", "NoShow" })
+                    {
+                        <option value="@item" selected="@(Model.StatusFilter == item)">
+                            @(item == "NoShow" ? "No show" : item)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label for="dateFrom" class="mb-2 block text-xs font-medium text-zinc-400">
+                    From date
+                </label>
+                <input id="dateFrom" type="date" name="dateFrom"
+                       value="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-3 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+
+            <div>
+                <label for="dateTo" class="mb-2 block text-xs font-medium text-zinc-400">
+                    To date
+                </label>
+                <input id="dateTo" type="date" name="dateTo"
+                       value="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-3 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-3">
+            <button type="submit"
+                    class="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500">
+                Apply filters
+            </button>
+            <a asp-action="Index"
+               class="rounded-xl border border-zinc-700 px-5 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900">
+                Clear filters
+            </a>
+        </div>
+    </form>
+
+    <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div class="border-b border-zinc-800 px-5 py-4">
+            <h2 class="font-semibold text-white">Booking management</h2>
+            <p class="mt-1 text-sm text-zinc-500">
+                Approve requests or manage existing appointments.
+            </p>
+        </div>
+
+        @if (!Model.Appointments.Any())
+        {
+            <div class="px-6 py-16 text-center">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-800 bg-black text-zinc-500">
+                    <i data-lucide="calendar-x" class="h-6 w-6"></i>
+                </div>
+                <h3 class="mt-4 font-semibold text-white">No appointments found</h3>
+                <p class="mt-2 text-sm text-zinc-500">
+                    Try changing your search or filters.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[1100px] text-left text-sm">
+                    <thead class="border-b border-zinc-800 bg-black/60 text-xs uppercase tracking-wider text-zinc-500">
+                        <tr>
+                            <th class="px-5 py-4 font-medium">Client / Trainer</th>
+                            <th class="px-5 py-4 font-medium">Schedule</th>
+                            <th class="px-5 py-4 font-medium">Status</th>
+                            <th class="px-5 py-4 font-medium">Reschedule</th>
+                            <th class="px-5 py-4 font-medium">Assign trainer</th>
+                            <th class="px-5 py-4 font-medium">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800/80">
+                        @foreach (var appointment in Model.Appointments)
+                        {
+                            var canManage = appointment.Status is "Pending" or "Approved";
+                            var badgeClass = appointment.Status switch
+                            {
+                                "Pending" => "border-amber-900 bg-amber-950/40 text-amber-300",
+                                "Approved" => "border-emerald-900 bg-emerald-950/40 text-emerald-300",
+                                "Rejected" => "border-red-900 bg-red-950/40 text-red-300",
+                                "Cancelled" => "border-zinc-700 bg-zinc-900 text-zinc-400",
+                                "Completed" => "border-sky-900 bg-sky-950/40 text-sky-300",
+                                _ => "border-orange-900 bg-orange-950/40 text-orange-300"
+                            };
+
+                            <tr class="align-top transition hover:bg-white/[0.02]">
+                                <td class="px-5 py-5">
+                                    <p class="font-semibold text-white">
+                                        @appointment.Client.User.FullName
+                                    </p>
+                                    <p class="mt-1 text-xs text-zinc-500">
+                                        @appointment.Client.User.Email
+                                    </p>
+                                    <div class="mt-3 text-xs text-zinc-400">
+                                        <span class="text-zinc-600">Trainer</span>
+                                        <p class="mt-1 text-zinc-300">
+                                            @appointment.Trainer.User.FullName
+                                        </p>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(appointment.Notes))
+                                    {
+                                        <p class="mt-3 max-w-xs text-xs text-zinc-500">
+                                            Notes: @appointment.Notes
+                                        </p>
+                                    }
+                                </td>
+
+                                <td class="px-5 py-5">
+                                    <p class="font-medium text-white">
+                                        @appointment.StartTime.ToString("dd MMM yyyy")
+                                    </p>
+                                    <p class="mt-1 text-zinc-400">
+                                        @appointment.StartTime.ToString("hh:mm tt")
+                                    </p>
+                                    <p class="mt-1 text-xs text-zinc-600">
+                                        @appointment.DurationMinutes minutes
+                                    </p>
+                                </td>
+
+                                <td class="px-5 py-5">
+                                    <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-medium @badgeClass">
+                                        @(appointment.Status == "NoShow" ? "No show" : appointment.Status)
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-5">
+                                    @if (canManage)
+                                    {
+                                        <form asp-action="Reschedule" method="post" class="space-y-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                            <input type="hidden" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+
+                                            <input type="datetime-local" name="startTime"
+                                                   value="@appointment.StartTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                   required
+                                                   class="w-48 rounded-lg border border-zinc-800 bg-black px-2 py-2 text-xs text-white" />
+                                            <input type="number" name="durationMinutes"
+                                                   min="15" max="180"
+                                                   value="@appointment.DurationMinutes"
+                                                   required
+                                                   class="w-24 rounded-lg border border-zinc-800 bg-black px-2 py-2 text-xs text-white" />
+                                            <button type="submit"
+                                                    class="block rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-red-500 hover:text-white">
+                                                Save schedule
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-zinc-600">Not editable</span>
+                                    }
+                                </td>
+
+                                <td class="px-5 py-5">
+                                    @if (canManage)
+                                    {
+                                        <form asp-action="ReassignTrainer" method="post" class="space-y-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                            <input type="hidden" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+
+                                            <select name="trainerProfileId" required
+                                                    class="w-48 rounded-lg border border-zinc-800 bg-black px-2 py-2 text-xs text-white">
+                                                @foreach (var trainer in Model.TrainerOptions)
+                                                {
+                                                    <option value="@trainer.Value"
+                                                            selected="@(trainer.Value == appointment.TrainerProfileId.ToString())">
+                                                        @trainer.Text
+                                                    </option>
+                                                }
+                                            </select>
+                                            <button type="submit"
+                                                    class="block rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-red-500 hover:text-white">
+                                                Update trainer
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-zinc-600">Not editable</span>
+                                    }
+                                </td>
+
+                                <td class="px-5 py-5">
+                                    <div class="flex min-w-32 flex-col items-start gap-2">
+                                        @if (appointment.Status == "Pending")
+                                        {
+                                            <form asp-action="UpdateStatus" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@appointment.Id" />
+                                                <input type="hidden" name="status" value="Approved" />
+                                                <input type="hidden" name="search" value="@Model.Search" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+                                                <input type="hidden" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+                                                <button class="w-full rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500">
+                                                    Approve
+                                                </button>
+                                            </form>
+
+                                            <form asp-action="UpdateStatus" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@appointment.Id" />
+                                                <input type="hidden" name="status" value="Rejected" />
+                                                <input type="hidden" name="search" value="@Model.Search" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+                                                <input type="hidden" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+                                                <button class="w-full rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-300 hover:border-red-800 hover:text-red-300">
+                                                    Reject
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (appointment.Status == "Approved")
+                                        {
+                                            @foreach (var action in new[] {
+                                                                ("Completed", "Mark completed"),
+                                                                ("NoShow", "Mark no-show"),
+                                                                ("Cancelled", "Cancel")
+                                                                })
+                                            {
+                                                <form asp-action="UpdateStatus" method="post" class="w-full">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@appointment.Id" />
+                                                    <input type="hidden" name="status" value="@action.Item1" />
+                                                    <input type="hidden" name="search" value="@Model.Search" />
+                                                    <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                    <input type="hidden" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+                                                    <input type="hidden" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+                                                    <button class="w-full rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-300 hover:border-red-500 hover:text-white">
+                                                        @action.Item2
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-xs text-zinc-600">No actions available</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

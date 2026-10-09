@@ -1,0 +1,284 @@
+﻿@model HealthTrack.Models.AdminTrainersViewModel
+
+@{
+    ViewData["Title"] = "Trainers";
+}
+
+
+<div class="space-y-6">
+
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <p class="text-sm text-zinc-500">Administration / People</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">
+                Trainers
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                Manage trainer accounts, specializations, and client assignments.
+            </p>
+        </div>
+
+        <a asp-controller="Trainers"
+           asp-action="Create"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-400">
+            <i data-lucide="user-plus" class="h-4 w-4"></i>
+            Add trainer
+        </a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="rounded-xl border border-emerald-900 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-300">
+            @success
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="rounded-xl border border-red-900 bg-red-950/50 px-4 py-3 text-sm text-red-300">
+            @error
+        </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Matching trainers</p>
+                <i data-lucide="users" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-3 text-3xl font-bold text-white">
+                @Model.TotalTrainers
+            </p>
+            <p class="mt-1 text-xs text-zinc-500">
+                Based on the current search and filters
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Currently displayed</p>
+                <i data-lucide="user-round-check" class="h-5 w-5 text-yellow-400"></i>
+            </div>
+            <p class="mt-3 text-3xl font-bold text-white">
+                @Model.Trainers.Count
+            </p>
+            <p class="mt-1 text-xs text-zinc-500">
+                Trainers on this page
+            </p>
+        </div>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+
+        <form asp-controller="Trainers"
+              asp-action="Index"
+              method="get"
+              class="flex flex-col gap-3 border-b border-zinc-800 p-4 md:flex-row">
+
+            <div class="relative flex-1">
+                <i data-lucide="search"
+                   class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"></i>
+
+                <input type="search"
+                       name="search"
+                       value="@Model.Search"
+                       placeholder="Search name, email, or specialization..."
+                       class="w-full rounded-xl border border-zinc-800 bg-black py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-red-500" />
+            </div>
+
+            <select name="status"
+                    class="rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-zinc-300 outline-none focus:border-red-500">
+                <option value="">All account statuses</option>
+                <option value="Active" selected="@(Model.StatusFilter == "Active")">
+                    Active
+                </option>
+                <option value="Locked" selected="@(Model.StatusFilter == "Locked")">
+                    Locked
+                </option>
+            </select>
+
+            <button type="submit"
+                    class="rounded-xl border border-zinc-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-zinc-800">
+                Apply filters
+            </button>
+
+            <a asp-action="Index"
+               class="rounded-xl px-4 py-3 text-center text-sm text-zinc-400 transition hover:text-white">
+                Reset
+            </a>
+        </form>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] text-left text-sm">
+                <thead class="border-b border-zinc-800 bg-black/40 text-xs uppercase tracking-wider text-zinc-500">
+                    <tr>
+                        <th class="px-5 py-4 font-medium">Trainer</th>
+                        <th class="px-5 py-4 font-medium">Specialization</th>
+                        <th class="px-5 py-4 font-medium">Clients</th>
+                        <th class="px-5 py-4 font-medium">Joined</th>
+                        <th class="px-5 py-4 font-medium">Status</th>
+                        <th class="px-5 py-4 text-right font-medium">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-zinc-800">
+                    @if (Model.Trainers.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="px-5 py-14 text-center">
+                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900">
+                                    <i data-lucide="users" class="h-6 w-6 text-zinc-500"></i>
+                                </div>
+                                <p class="mt-4 font-medium text-white">No trainers found</p>
+                                <p class="mt-1 text-sm text-zinc-500">
+                                    Try different filters or create a trainer account.
+                                </p>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var trainer in Model.Trainers)
+                        {
+                            var initials = string.Join(
+                            "",
+                            trainer.FullName
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(2)
+                            .Select(part => part[..1].ToUpperInvariant()));
+
+                            <tr class="transition hover:bg-white/[0.02]">
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-900/50 bg-red-950/50 text-sm font-bold text-red-300">
+                                            @(string.IsNullOrWhiteSpace(initials) ? "T" : initials)
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-white">
+                                                @trainer.FullName
+                                            </p>
+                                            <p class="mt-1 text-xs text-zinc-500">
+                                                @trainer.Email
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-5 py-4 text-zinc-300">
+                                    @trainer.Specialization
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <span class="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-black px-3 py-1.5 text-zinc-300">
+                                        <i data-lucide="users" class="h-3.5 w-3.5 text-zinc-500"></i>
+                                        @trainer.AssignedClients
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-4 text-zinc-400">
+                                    @trainer.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    @if (trainer.IsLockedOut)
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-red-900 bg-red-950/50 px-2.5 py-1 text-xs text-red-300">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-red-400"></span>
+                                            Locked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-900 bg-emerald-950/40 px-2.5 py-1 text-xs text-emerald-300">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                            Active
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-2">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@trainer.UserId"
+                                           title="Edit trainer"
+                                           class="rounded-lg border border-zinc-800 p-2 text-zinc-400 transition hover:border-zinc-600 hover:text-white">
+                                            <i data-lucide="pencil" class="h-4 w-4"></i>
+                                        </a>
+
+                                        <form asp-action="ToggleLock"
+                                              method="post"
+                                              onsubmit="return confirm('Change this trainer account lock status?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@trainer.UserId" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="status" value="@Model.StatusFilter" />
+                                            <input type="hidden" name="page" value="@Model.CurrentPage" />
+
+                                            <button type="submit"
+                                                    title="@(trainer.IsLockedOut ? "Unlock trainer" : "Lock trainer")"
+                                                    class="rounded-lg border border-zinc-800 p-2 text-zinc-400 transition hover:border-yellow-800 hover:text-yellow-300">
+                                                <i data-lucide="@(trainer.IsLockedOut ? "lock-open" : "lock")"
+                                                   class="h-4 w-4"></i>
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="Delete"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this trainer account? This action cannot be undone.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@trainer.UserId" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="status" value="@Model.StatusFilter" />
+                                            <input type="hidden" name="page" value="@Model.CurrentPage" />
+
+                                            <button type="submit"
+                                                    title="Delete trainer"
+                                                    class="rounded-lg border border-zinc-800 p-2 text-zinc-500 transition hover:border-red-900 hover:text-red-400">
+                                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="flex flex-col gap-3 border-t border-zinc-800 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-zinc-500">
+                    Page @Model.CurrentPage of @Model.TotalPages
+                </p>
+
+                <div class="flex gap-2">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-status="@Model.StatusFilter"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           class="rounded-lg border border-zinc-800 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-900">
+                            Previous
+                        </a>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-status="@Model.StatusFilter"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           class="rounded-lg border border-zinc-800 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-900">
+                            Next
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

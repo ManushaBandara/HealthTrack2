@@ -1,0 +1,284 @@
+﻿@model HealthTrack.Models.AdminReportsViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="space-y-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.25em] text-red-400">
+                Analytics & exports
+            </p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-white">
+                Reports
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                Review HealthTrack activity and export operational data.
+            </p>
+        </div>
+
+        <a asp-controller="Reports" asp-action="ExportCsv"
+           asp-route-reportType="@Model.ReportType"
+           asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+           asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            Export CSV
+        </a>
+    </div>
+
+    <form asp-controller="Reports" asp-action="Index" method="get"
+          class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div>
+                <label for="reportType" class="mb-2 block text-xs font-medium text-zinc-400">
+                    Report type
+                </label>
+                <select id="reportType" name="reportType"
+                        class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-3 text-sm text-white focus:border-red-500 focus:outline-none">
+                    <option value="Overview" selected="@(Model.ReportType == "Overview")">Overview summary</option>
+                    <option value="Appointments" selected="@(Model.ReportType == "Appointments")">Appointments</option>
+                    <option value="Clients" selected="@(Model.ReportType == "Clients")">Clients</option>
+                    <option value="Trainers" selected="@(Model.ReportType == "Trainers")">Trainers</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="dateFrom" class="mb-2 block text-xs font-medium text-zinc-400">
+                    From date
+                </label>
+                <input id="dateFrom" name="dateFrom" type="date"
+                       value="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-3 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+
+            <div>
+                <label for="dateTo" class="mb-2 block text-xs font-medium text-zinc-400">
+                    To date
+                </label>
+                <input id="dateTo" name="dateTo" type="date"
+                       value="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                       class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-3 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+
+            <div class="flex items-end gap-3">
+                <button type="submit"
+                        class="flex-1 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-500">
+                    Generate
+                </button>
+                <a asp-action="Index"
+                   class="rounded-xl border border-zinc-700 px-4 py-3 text-sm text-zinc-300 hover:bg-zinc-900">
+                    Reset
+                </a>
+            </div>
+        </div>
+
+        <p class="mt-3 text-xs text-zinc-500">
+            Date filters apply to appointment dates in appointment reports and registration dates in client and trainer reports.
+            Overview account totals are all-time totals; its appointment statistics use the selected date range.
+        </p>
+    </form>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Total users</p>
+                <i data-lucide="users" class="h-5 w-5 text-zinc-500"></i>
+            </div>
+            <p class="mt-4 text-3xl font-bold text-white">@Model.TotalUsers</p>
+            <p class="mt-2 text-xs text-zinc-500">Accounts across all roles</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Clients</p>
+                <i data-lucide="user-round" class="h-5 w-5 text-zinc-500"></i>
+            </div>
+            <p class="mt-4 text-3xl font-bold text-white">@Model.TotalClients</p>
+            <p class="mt-2 text-xs text-zinc-500">Client role accounts</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Trainers</p>
+                <i data-lucide="dumbbell" class="h-5 w-5 text-zinc-500"></i>
+            </div>
+            <p class="mt-4 text-3xl font-bold text-white">@Model.TotalTrainers</p>
+            <p class="mt-2 text-xs text-zinc-500">Trainer role accounts</p>
+        </div>
+
+        <div class="rounded-2xl border border-red-900/50 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-zinc-400">Locked accounts</p>
+                <i data-lucide="shield-alert" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-bold text-red-400">@Model.LockedAccounts</p>
+            <p class="mt-2 text-xs text-zinc-500">Currently locked out</p>
+        </div>
+    </div>
+
+    <div>
+        <div class="mb-4 flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-semibold text-white">Appointment overview</h2>
+                <p class="mt-1 text-sm text-zinc-500">Based on your selected appointment date range.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                <p class="text-xs text-zinc-500">Total</p>
+                <p class="mt-2 text-2xl font-semibold text-white">@Model.TotalAppointments</p>
+            </div>
+            <div class="rounded-xl border border-amber-900/50 bg-zinc-950 p-4">
+                <p class="text-xs text-zinc-500">Pending</p>
+                <p class="mt-2 text-2xl font-semibold text-amber-300">@Model.PendingAppointments</p>
+            </div>
+            <div class="rounded-xl border border-emerald-900/50 bg-zinc-950 p-4">
+                <p class="text-xs text-zinc-500">Approved</p>
+                <p class="mt-2 text-2xl font-semibold text-emerald-300">@Model.ApprovedAppointments</p>
+            </div>
+            <div class="rounded-xl border border-sky-900/50 bg-zinc-950 p-4">
+                <p class="text-xs text-zinc-500">Completed</p>
+                <p class="mt-2 text-2xl font-semibold text-sky-300">@Model.CompletedAppointments</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                <p class="text-xs text-zinc-500">Cancelled</p>
+                <p class="mt-2 text-2xl font-semibold text-zinc-300">@Model.CancelledAppointments</p>
+            </div>
+            <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                <p class="text-xs text-zinc-500">Rejected / no-show</p>
+                <p class="mt-2 text-2xl font-semibold text-white">
+                    @(Model.RejectedAppointments + Model.NoShowAppointments)
+                </p>
+                <p class="mt-1 text-xs text-zinc-600">
+                    @Model.RejectedAppointments rejected · @Model.NoShowAppointments no-show
+                </p>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.ReportType != "Overview")
+    {
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+            <div class="flex flex-col gap-2 border-b border-zinc-800 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="font-semibold text-white">@Model.ReportType report</h2>
+                    <p class="mt-1 text-sm text-zinc-500">
+                        @Model.Rows.Count records displayed
+                    </p>
+                </div>
+                <span class="rounded-lg border border-zinc-800 px-3 py-2 text-xs text-zinc-400">
+                    CSV export includes the filtered records
+                </span>
+            </div>
+
+            @if (!Model.Rows.Any())
+            {
+                <div class="px-6 py-14 text-center">
+                    <i data-lucide="file-search" class="mx-auto h-8 w-8 text-zinc-600"></i>
+                    <p class="mt-4 font-medium text-white">No records found</p>
+                    <p class="mt-2 text-sm text-zinc-500">
+                        Try a different date range or report type.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[760px] text-left text-sm">
+                        <thead class="border-b border-zinc-800 bg-black/50 text-xs uppercase tracking-wider text-zinc-500">
+                            <tr>
+                                @if (Model.ReportType == "Appointments")
+                                {
+                                    <th class="px-5 py-4">ID</th>
+                                    <th class="px-5 py-4">Client</th>
+                                    <th class="px-5 py-4">Trainer</th>
+                                    <th class="px-5 py-4">Date</th>
+                                    <th class="px-5 py-4">Duration</th>
+                                    <th class="px-5 py-4">Status</th>
+                                }
+                                else if (Model.ReportType == "Clients")
+                                {
+                                    <th class="px-5 py-4">Client</th>
+                                    <th class="px-5 py-4">Email</th>
+                                    <th class="px-5 py-4">Assigned trainer</th>
+                                    <th class="px-5 py-4">Account</th>
+                                    <th class="px-5 py-4">Registered</th>
+                                }
+                                else
+                                {
+                                    <th class="px-5 py-4">Trainer</th>
+                                    <th class="px-5 py-4">Email</th>
+                                    <th class="px-5 py-4">Specialization</th>
+                                    <th class="px-5 py-4">Clients</th>
+                                    <th class="px-5 py-4">Account</th>
+                                    <th class="px-5 py-4">Registered</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-800/80">
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr class="hover:bg-white/[0.02]">
+                                    @if (Model.ReportType == "Appointments")
+                                    {
+                                        <td class="px-5 py-4 text-zinc-400">#@row.Reference</td>
+                                        <td class="px-5 py-4">
+                                            <p class="font-medium text-white">@row.Name</p>
+                                            <p class="mt-1 text-xs text-zinc-500">@row.Email</p>
+                                        </td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Category</td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Date?.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                        <td class="px-5 py-4 text-zinc-400">@row.Status min</td>
+                                        <td class="px-5 py-4">
+                                            <span class="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-300">
+                                                @row.AppointmentStatus
+                                            </span>
+                                        </td>
+                                    }
+                                    else if (Model.ReportType == "Clients")
+                                    {
+                                        <td class="px-5 py-4 font-medium text-white">@row.Name</td>
+                                        <td class="px-5 py-4 text-zinc-400">@row.Email</td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Category</td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Status</td>
+                                        <td class="px-5 py-4 text-zinc-400">@row.Date?.ToString("dd MMM yyyy")</td>
+                                    }
+                                    else
+                                    {
+                                        <td class="px-5 py-4 font-medium text-white">@row.Name</td>
+                                        <td class="px-5 py-4 text-zinc-400">@row.Email</td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Category</td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Details</td>
+                                        <td class="px-5 py-4 text-zinc-300">@row.Status</td>
+                                        <td class="px-5 py-4 text-zinc-400">@row.Date?.ToString("dd MMM yyyy")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-6">
+            <div class="flex items-start gap-4">
+                <div class="rounded-xl border border-zinc-800 bg-black p-3">
+                    <i data-lucide="file-spreadsheet" class="h-6 w-6 text-red-400"></i>
+                </div>
+                <div>
+                    <h2 class="font-semibold text-white">Export the overview</h2>
+                    <p class="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+                        Download a CSV summary of account totals and appointment statuses.
+                        For row-by-row data, select Appointments, Clients, or Trainers above
+                        and generate that report before exporting.
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
