@@ -1,0 +1,189 @@
+﻿@model HealthTrack.ViewModels.ClientNotificationsViewModel
+
+@{
+    ViewData["Title"] = "Notifications";
+
+    string GetIcon(string type) => type.ToLowerInvariant() switch
+    {
+        "appointment" => "calendar-check",
+        "workout" => "dumbbell",
+        "diet" => "utensils",
+        _ => "bell"
+    };
+
+    string GetColor(string type) => type.ToLowerInvariant() switch
+    {
+        "appointment" => "bg-blue-500/10 text-blue-400 ring-blue-500/20",
+        "workout" => "bg-red-500/10 text-red-400 ring-red-500/20",
+        "diet" => "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
+        _ => "bg-zinc-500/10 text-zinc-300 ring-zinc-500/20"
+    };
+}
+
+<div class=" space-y-6">
+
+    <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div>
+            <p class="text-sm font-medium text-red-400">YOUR UPDATES</p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-white">
+                Notifications
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                Stay up to date with your appointments and fitness plans.
+            </p>
+        </div>
+
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-action="MarkAllAsRead" method="post">
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm font-medium text-zinc-200 transition hover:border-red-500/50 hover:text-white">
+                    <i data-lucide="check-check" class="h-4 w-4"></i>
+                    Mark all as read
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            @successMessage
+        </div>
+    }
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">All notifications</span>
+                <i data-lucide="bell" class="h-5 w-5 text-zinc-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">
+                @Model.TotalCount
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-red-500/20 bg-red-500/5 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Unread</span>
+                <i data-lucide="bell-ring" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">
+                @Model.UnreadCount
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Read</span>
+                <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">
+                @Model.ReadCount
+            </p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+        <a asp-action="Index" asp-route-filter="all"
+           class="rounded-xl px-4 py-2 text-sm font-medium transition @(Model.Filter == "all" ? "bg-red-500 text-white" : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white")">
+            All (@Model.TotalCount)
+        </a>
+
+        <a asp-action="Index" asp-route-filter="unread"
+           class="rounded-xl px-4 py-2 text-sm font-medium transition @(Model.Filter == "unread" ? "bg-red-500 text-white" : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white")">
+            Unread (@Model.UnreadCount)
+        </a>
+
+        <a asp-action="Index" asp-route-filter="read"
+           class="rounded-xl px-4 py-2 text-sm font-medium transition @(Model.Filter == "read" ? "bg-red-500 text-white" : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white")">
+            Read (@Model.ReadCount)
+        </a>
+    </div>
+
+    @if (Model.Notifications.Count == 0)
+    {
+        <div class="rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/50 px-6 py-16 text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-900">
+                <i data-lucide="bell-off" class="h-7 w-7 text-zinc-500"></i>
+            </div>
+
+            <h2 class="mt-5 text-lg font-semibold text-white">
+                @(
+                            Model.Filter == "unread"
+                            ? "You're all caught up"
+                            : Model.Filter == "read"
+                            ? "No read notifications yet"
+                            : "No notifications yet"
+                            )
+        </h2>
+
+            <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-400">
+                Updates from your trainer and your fitness activities will appear here.
+            </p>
+        </div>
+        }
+    else
+    {
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+            <div class="divide-y divide-zinc-800">
+                @foreach (var notification in Model.Notifications)
+                {
+                    <div class="flex gap-4 p-5 transition hover:bg-zinc-900/50 sm:p-6 @(notification.IsRead ? "" : "bg-red-500/[0.035]")">
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 @GetColor(notification.Type)">
+                            <i data-lucide="@GetIcon(notification.Type)" class="h-5 w-5"></i>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="font-semibold text-white">
+                                    @notification.Title
+                                </h2>
+
+                                @if (!notification.IsRead)
+                                {
+                                    <span class="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-400">
+                                        New
+                                    </span>
+                                }
+                            </div>
+
+                            <p class="mt-2 whitespace-pre-line break-words text-sm leading-6 text-zinc-400">
+                                @notification.Message
+                            </p>
+
+                            <p class="mt-3 text-xs text-zinc-500">
+                                @notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                                <span class="mx-1">·</span>
+                                @notification.Type
+                            </p>
+                        </div>
+
+                        @if (!notification.IsRead)
+                        {
+                            <div class="shrink-0 self-center">
+                                <form asp-action="MarkAsRead" method="post">
+                                    <input type="hidden" name="id" value="@notification.Id" />
+                                    <button type="submit"
+                                            title="Mark as read"
+                                            aria-label="Mark notification as read"
+                                            class="rounded-lg border border-zinc-800 p-2.5 text-zinc-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400">
+                                        <i data-lucide="check" class="h-4 w-4"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+}

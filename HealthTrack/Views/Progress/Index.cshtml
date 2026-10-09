@@ -1,0 +1,339 @@
+﻿@model List<HealthTrack.Models.ClientProgressEntry>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Progress";
+
+    var chartEntries = Model
+        .OrderBy(e => e.RecordedAt)
+        .ThenBy(e => e.Id)
+        .Select(e => new
+        {
+            date = e.RecordedAt.ToString("dd MMM yyyy"),
+            weight = e.WeightKg
+        })
+        .ToList();
+
+    var chartJson = JsonSerializer.Serialize(chartEntries);
+    decimal? change = ViewBag.WeightChange;
+}
+
+<div class="space-y-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-sm font-medium text-red-400">YOUR FITNESS JOURNEY</p>
+            <h1 class="mt-2 text-2xl font-semibold tracking-tight text-white">
+                My Progress
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                Track your measurements, review your history, and see how you're progressing.
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            Add progress
+        </a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm text-emerald-300">
+            @success
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">
+            @error
+        </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Latest weight</span>
+                <i data-lucide="scale" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">
+                @if (ViewBag.LatestWeight is decimal latestWeight)
+                {
+                    @latestWeight.ToString("0.##")
+                    <span class="text-base font-normal text-zinc-500">kg</span>
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </p>
+            <p class="mt-2 text-xs text-zinc-500">From your most recent dated entry</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Starting weight</span>
+                <i data-lucide="flag" class="h-5 w-5 text-zinc-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">
+                @if (ViewBag.StartingWeight is decimal startingWeight)
+                {
+                    @startingWeight.ToString("0.##")
+                    <span class="text-base font-normal text-zinc-500">kg</span>
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </p>
+            <p class="mt-2 text-xs text-zinc-500">Your earliest recorded weight</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Weight change</span>
+                <i data-lucide="activity" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">
+                @if (change.HasValue)
+                {
+                    var sign = change.Value > 0 ? "+" : "";
+                    @sign
+                    @change.Value.ToString("0.##")
+                    <span class="text-base font-normal text-zinc-500">kg</span>
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </p>
+            <p class="mt-2 text-xs text-zinc-500">Latest weight minus starting weight</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Entries recorded</span>
+                <i data-lucide="notebook-pen" class="h-5 w-5 text-zinc-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">@Model.Count</p>
+            <p class="mt-2 text-xs text-zinc-500">Your saved progress records</p>
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
+        <div class="mb-6">
+            <h2 class="font-semibold text-white">Weight history</h2>
+            <p class="mt-1 text-sm text-zinc-400">
+                See how your recorded weight changes over time.
+            </p>
+        </div>
+
+        @if (Model.Count >= 2)
+        {
+            <div class="relative h-72 w-full">
+                <canvas id="weightChart"
+                        role="img"
+                        aria-label="Line chart of your recorded weight over time"></canvas>
+            </div>
+        }
+        else
+        {
+            <div class="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 px-5 text-center">
+                <i data-lucide="chart-no-axes-combined" class="h-8 w-8 text-zinc-600"></i>
+                <p class="mt-4 font-medium text-zinc-200">
+                    Not enough data for a chart
+                </p>
+                <p class="mt-2 max-w-sm text-sm leading-6 text-zinc-500">
+                    Add at least two dated progress entries to see your weight history here.
+                </p>
+            </div>
+        }
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4 sm:px-6">
+            <div>
+                <h2 class="font-semibold text-white">Measurement history</h2>
+                <p class="mt-1 text-sm text-zinc-500">
+                    Your personal records, newest first
+                </p>
+            </div>
+            <span class="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs text-zinc-400">
+                @Model.Count entries
+            </span>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="px-6 py-14 text-center">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 text-zinc-500">
+                    <i data-lucide="clipboard-list" class="h-7 w-7"></i>
+                </div>
+                <h3 class="mt-5 font-medium text-white">Start tracking your progress</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-400">
+                    Record your weight and any measurements you want to track.
+                    Your history and chart will build as you add entries.
+                </p>
+                <a asp-action="Create"
+                   class="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-500">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    Add first entry
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="divide-y divide-zinc-800">
+                @foreach (var entry in Model)
+                {
+                    <article class="px-5 py-5 sm:px-6">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <h3 class="text-lg font-semibold text-white">
+                                        @entry.WeightKg.ToString("0.##") kg
+                                    </h3>
+                                    <span class="text-sm text-zinc-500">
+                                        @entry.RecordedAt.ToString("dd MMM yyyy")
+                                    </span>
+                                </div>
+
+                                <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                                    @if (entry.BodyFatPercentage.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Body fat</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.BodyFatPercentage.Value.ToString("0.##")%</p>
+                                        </div>
+                                    }
+                                    @if (entry.WaistCm.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Waist</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.WaistCm.Value.ToString("0.##") cm</p>
+                                        </div>
+                                    }
+                                    @if (entry.ChestCm.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Chest</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.ChestCm.Value.ToString("0.##") cm</p>
+                                        </div>
+                                    }
+                                    @if (entry.HipsCm.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Hips</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.HipsCm.Value.ToString("0.##") cm</p>
+                                        </div>
+                                    }
+                                    @if (entry.ArmCm.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Arm</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.ArmCm.Value.ToString("0.##") cm</p>
+                                        </div>
+                                    }
+                                    @if (entry.ThighCm.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Thigh</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.ThighCm.Value.ToString("0.##") cm</p>
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(entry.Notes))
+                                {
+                                    <p class="mt-4 whitespace-pre-line text-sm leading-6 text-zinc-400">
+                                        @entry.Notes
+                                    </p>
+                                }
+                            </div>
+
+                            <div class="flex shrink-0 items-center gap-2">
+                                <a asp-action="Edit"
+                                   asp-route-id="@entry.Id"
+                                   class="rounded-lg border border-zinc-800 px-3 py-2 text-sm text-zinc-300 transition hover:bg-zinc-900 hover:text-white">
+                                    Edit
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@entry.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Delete this progress entry? This cannot be undone.');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="rounded-lg border border-zinc-800 px-3 py-2 text-sm text-red-400 transition hover:border-red-500/30 hover:bg-red-500/5">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <p class="text-xs leading-5 text-zinc-500">
+        Measurements are self-reported tracking data. Weight change alone does not indicate
+        whether a fitness plan is effective; consider your goals and other measurements too.
+    </p>
+</div>
+
+@if (Model.Count >= 2)
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (() => {
+            const entries = @Html.Raw(chartJson);
+            const canvas = document.getElementById("weightChart");
+
+            if (!canvas || typeof Chart === "undefined") return;
+
+            new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: entries.map(entry => entry.date),
+                    datasets: [{
+                        label: "Weight (kg)",
+                        data: entries.map(entry => entry.weight),
+                        borderColor: "#ef4444",
+                        backgroundColor: "rgba(239, 68, 68, 0.10)",
+                        fill: true,
+                        tension: 0.3,
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: "#a1a1aa" }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: "#71717a" },
+                            grid: { color: "rgba(161, 161, 170, 0.08)" }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: "Weight (kg)",
+                                color: "#a1a1aa"
+                            },
+                            ticks: { color: "#71717a" },
+                            grid: { color: "rgba(161, 161, 170, 0.12)" }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

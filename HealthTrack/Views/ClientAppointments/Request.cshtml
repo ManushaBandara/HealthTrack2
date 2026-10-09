@@ -1,0 +1,116 @@
+﻿@model HealthTrack.ViewModels.AppointmentRequestViewModel
+
+@{
+    ViewData["Title"] = "Request Appointment";
+}
+
+<div class="mx-auto max-w-3xl space-y-6">
+    <div>
+        <a asp-controller="ClientAppointments"
+           asp-action="Index"
+           class="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Back to appointments
+        </a>
+
+        <h1 class="mt-4 text-2xl font-semibold tracking-tight text-white">
+            Request an appointment
+        </h1>
+        <p class="mt-2 text-sm text-zinc-400">
+            Choose a suitable time for your session. Your trainer must approve the request.
+        </p>
+    </div>
+
+    <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
+        <div class="mb-6 flex items-start gap-4 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
+            <div class="rounded-lg bg-red-500/10 p-2 text-red-400">
+                <i data-lucide="calendar-clock" class="h-5 w-5"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-zinc-100">Appointment request</p>
+                <p class="mt-1 text-sm leading-6 text-zinc-400">
+                    Your appointment will remain pending until your trainer responds.
+                    The selected time is a request, not a confirmed booking.
+                </p>
+            </div>
+        </div>
+
+        <form asp-controller="ClientAppointments"
+              asp-action="Request"
+              method="post"
+              class="space-y-6">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="rounded-lg border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-300">
+            </div>
+
+            <div>
+                <label asp-for="StartTime"
+                       class="mb-2 block text-sm font-medium text-zinc-200">
+                    Preferred date and time
+                </label>
+
+                <input asp-for="StartTime"
+                       type="datetime-local"
+                       min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                       class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20" />
+
+                <span asp-validation-for="StartTime"
+                      class="mt-2 block text-sm text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="DurationMinutes"
+                       class="mb-2 block text-sm font-medium text-zinc-200">
+                    Appointment duration
+                </label>
+
+                <select asp-for="DurationMinutes"
+                        class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/20">
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">60 minutes</option>
+                </select>
+
+                <span asp-validation-for="DurationMinutes"
+                      class="mt-2 block text-sm text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="Notes"
+                       class="mb-2 block text-sm font-medium text-zinc-200">
+                    Reason for appointment
+                    <span class="font-normal text-zinc-500">(optional)</span>
+                </label>
+
+                <textarea asp-for="Notes"
+                          rows="4"
+                          maxlength="1000"
+                          placeholder="Tell your trainer what you'd like to discuss..."
+                          class="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"></textarea>
+
+                <span asp-validation-for="Notes"
+                      class="mt-2 block text-sm text-red-400"></span>
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 border-t border-zinc-800 pt-6 sm:flex-row sm:justify-end">
+                <a asp-action="Index"
+                   class="inline-flex items-center justify-center rounded-xl border border-zinc-800 px-5 py-3 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900 hover:text-white">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500">
+                    <i data-lucide="send" class="h-4 w-4"></i>
+                    Send request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

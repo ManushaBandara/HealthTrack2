@@ -178,6 +178,48 @@ namespace HealthTrack.Migrations
                     b.ToTable("ClientDietPlans");
                 });
 
+            modelBuilder.Entity("HealthTrack.Models.ClientNotification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClientProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientProfileId", "IsRead", "CreatedAt");
+
+                    b.ToTable("ClientNotifications");
+                });
+
             modelBuilder.Entity("HealthTrack.Models.ClientProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -218,6 +260,62 @@ namespace HealthTrack.Migrations
                         .IsUnique();
 
                     b.ToTable("ClientProfiles");
+                });
+
+            modelBuilder.Entity("HealthTrack.Models.ClientProgressEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("ArmCm")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("BodyFatPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("ChestCm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("ClientProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("HipsCm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("ThighCm")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("WaistCm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<decimal>("WeightKg")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientProfileId", "RecordedAt");
+
+                    b.ToTable("ClientProgressEntries");
                 });
 
             modelBuilder.Entity("HealthTrack.Models.ClientWorkoutPlan", b =>
@@ -658,6 +756,17 @@ namespace HealthTrack.Migrations
                     b.Navigation("DietPlan");
                 });
 
+            modelBuilder.Entity("HealthTrack.Models.ClientNotification", b =>
+                {
+                    b.HasOne("HealthTrack.Models.ClientProfile", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+                });
+
             modelBuilder.Entity("HealthTrack.Models.ClientProfile", b =>
                 {
                     b.HasOne("HealthTrack.Models.TrainerProfile", "Trainer")
@@ -674,6 +783,17 @@ namespace HealthTrack.Migrations
                     b.Navigation("Trainer");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HealthTrack.Models.ClientProgressEntry", b =>
+                {
+                    b.HasOne("HealthTrack.Models.ClientProfile", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
                 });
 
             modelBuilder.Entity("HealthTrack.Models.ClientWorkoutPlan", b =>

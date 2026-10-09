@@ -1,0 +1,204 @@
+﻿@model List<HealthTrack.Models.Appointment>
+
+@{
+    ViewData["Title"] = "My Appointments";
+
+    var upcoming = Model.Count(a =>
+        (a.Status == "Pending" || a.Status == "Approved") &&
+        a.StartTime >= DateTime.Now);
+
+    var pending = Model.Count(a => a.Status == "Pending");
+
+    var completed = Model.Count(a => a.Status == "Completed");
+
+    string StatusClass(string status) => status switch
+    {
+        "Approved" => "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+        "Pending" => "border-amber-500/20 bg-amber-500/10 text-amber-400",
+        "Rejected" => "border-red-500/20 bg-red-500/10 text-red-400",
+        "Cancelled" => "border-zinc-700 bg-zinc-800 text-zinc-400",
+        "Completed" => "border-blue-500/20 bg-blue-500/10 text-blue-400",
+        "NoShow" => "border-orange-500/20 bg-orange-500/10 text-orange-400",
+        _ => "border-zinc-700 bg-zinc-800 text-zinc-400"
+    };
+}
+
+<div class="space-y-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-sm font-medium text-red-400">YOUR SCHEDULE</p>
+            <h1 class="mt-2 text-2xl font-semibold tracking-tight text-white">
+                My appointments
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400">
+                Request sessions with your trainer and keep track of your bookings.
+            </p>
+        </div>
+
+        <a asp-action="Request"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500">
+            <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+            Request appointment
+        </a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm text-emerald-300">
+            <i data-lucide="check-circle" class="mt-0.5 h-5 w-5 shrink-0"></i>
+            <p>@success</p>
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">
+            <i data-lucide="alert-circle" class="mt-0.5 h-5 w-5 shrink-0"></i>
+            <p>@error</p>
+        </div>
+    }
+
+    @if (ViewBag.HasAssignedTrainer == false)
+    {
+        <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
+            <h2 class="font-medium text-amber-300">No trainer assigned</h2>
+            <p class="mt-2 text-sm leading-6 text-zinc-400">
+                You need an assigned trainer before you can request an appointment.
+                Contact your administrator to arrange a trainer assignment.
+            </p>
+        </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Upcoming</span>
+                <i data-lucide="calendar-clock" class="h-5 w-5 text-red-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">@upcoming</p>
+            <p class="mt-1 text-xs text-zinc-500">Pending or approved future sessions</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Awaiting response</span>
+                <i data-lucide="clock-3" class="h-5 w-5 text-amber-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">@pending</p>
+            <p class="mt-1 text-xs text-zinc-500">Requests awaiting your trainer</p>
+        </div>
+
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-zinc-400">Completed</span>
+                <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-400"></i>
+            </div>
+            <p class="mt-4 text-3xl font-semibold text-white">@completed</p>
+            <p class="mt-1 text-xs text-zinc-500">Completed appointments</p>
+        </div>
+    </div>
+
+    <section class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4 sm:px-6">
+            <div>
+                <h2 class="font-semibold text-white">Appointment history</h2>
+                <p class="mt-1 text-sm text-zinc-500">
+                    Your appointment requests and sessions
+                </p>
+            </div>
+            <span class="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs text-zinc-400">
+                @Model.Count total
+            </span>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="px-6 py-16 text-center">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 text-zinc-500">
+                    <i data-lucide="calendar-days" class="h-7 w-7"></i>
+                </div>
+                <h3 class="mt-5 font-medium text-white">No appointments yet</h3>
+                <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-zinc-400">
+                    Your appointment requests and bookings will appear here.
+                </p>
+
+                @if (ViewBag.HasAssignedTrainer == true)
+                {
+                    <a asp-action="Request"
+                       class="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500">
+                        <i data-lucide="plus" class="h-4 w-4"></i>
+                        Request your first appointment
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="divide-y divide-zinc-800">
+                @foreach (var appointment in Model)
+                {
+                    <article class="flex flex-col gap-5 px-5 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+                        <div class="flex min-w-0 gap-4">
+                            <div class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900">
+                                <span class="text-[10px] font-semibold uppercase text-red-400">
+                                    @appointment.StartTime.ToString("MMM")
+                                </span>
+                                <span class="text-lg font-semibold leading-5 text-white">
+                                    @appointment.StartTime.ToString("dd")
+                                </span>
+                            </div>
+
+                            <div class="min-w-0">
+                                <h3 class="font-medium text-white">
+                                    Session with @(appointment.Trainer?.User?.FullName ?? "Your trainer")
+                                </h3>
+
+                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-400">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <i data-lucide="calendar" class="h-4 w-4"></i>
+                                        @appointment.StartTime.ToString("dddd, dd MMM yyyy")
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <i data-lucide="clock" class="h-4 w-4"></i>
+                                        @appointment.StartTime.ToString("hh:mm tt")
+                                        · @appointment.DurationMinutes min
+                                    </span>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(appointment.Notes))
+                                {
+                                    <p class="mt-3 max-w-2xl whitespace-pre-line text-sm leading-6 text-zinc-500">
+                                        @appointment.Notes
+                                    </p>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+                            <span class="inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium @StatusClass(appointment.Status)">
+                                @appointment.Status
+                            </span>
+
+                            @if (appointment.Status == "Pending" ||
+                                                (appointment.Status == "Approved" &&
+                                                appointment.StartTime > DateTime.Now))
+                            {
+                                <form asp-action="Cancel"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@appointment.Id" />
+
+                                    <button type="submit"
+                                            class="rounded-lg border border-zinc-800 px-3 py-2 text-sm font-medium text-zinc-300 transition hover:border-red-500/40 hover:bg-red-500/5 hover:text-red-300">
+                                        Cancel
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

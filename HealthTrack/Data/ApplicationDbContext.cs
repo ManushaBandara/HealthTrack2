@@ -33,7 +33,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<DietMeal> DietMeals => Set<DietMeal>();
 
     public DbSet<ClientDietPlan> ClientDietPlans => Set<ClientDietPlan>();
+    public DbSet<ClientProgressEntry> ClientProgressEntries { get; set; }
 
+    public DbSet<ClientNotification> ClientNotifications
+    => Set<ClientNotification>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -245,5 +248,79 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(x => x.ClientProfileId);
         });
+
+
+        builder.Entity<ClientProgressEntry>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.Client)
+                .WithMany()
+                .HasForeignKey(x => x.ClientProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(x => x.WeightKg)
+                .HasPrecision(6, 2);
+
+            entity.Property(x => x.BodyFatPercentage)
+                .HasPrecision(5, 2);
+
+            entity.Property(x => x.WaistCm)
+                .HasPrecision(6, 2);
+
+            entity.Property(x => x.ChestCm)
+                .HasPrecision(6, 2);
+
+            entity.Property(x => x.HipsCm)
+                .HasPrecision(6, 2);
+
+            entity.Property(x => x.ArmCm)
+                .HasPrecision(5, 2);
+
+            entity.Property(x => x.ThighCm)
+                .HasPrecision(5, 2);
+
+            entity.Property(x => x.Notes)
+                .HasMaxLength(1000);
+
+            entity.HasIndex(x => new
+            {
+                x.ClientProfileId,
+                x.RecordedAt
+            });
+        });
+
+        builder.Entity<ClientNotification>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.HasOne(x => x.Client)
+                .WithMany()
+                .HasForeignKey(x => x.ClientProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(x => x.Title)
+                .HasMaxLength(80)
+                .IsRequired();
+
+            entity.Property(x => x.Message)
+                .HasMaxLength(1000)
+                .IsRequired();
+
+            entity.Property(x => x.Type)
+                .HasMaxLength(40)
+                .IsRequired();
+
+            entity.HasIndex(x => new
+            {
+                x.ClientProfileId,
+                x.IsRead,
+                x.CreatedAt
+            });
+        });
     }
+
+
+
+
 }
