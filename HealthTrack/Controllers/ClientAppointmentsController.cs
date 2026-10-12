@@ -30,6 +30,22 @@ public class ClientAppointmentsController : Controller
             .FirstOrDefaultAsync(c => c.UserId == userId);
     }
 
+    private void AddClientNotification(
+    int clientProfileId,
+    string title,
+    string message)
+    {
+        _context.ClientNotifications.Add(new ClientNotification
+        {
+            ClientProfileId = clientProfileId,
+            Title = title,
+            Message = message,
+            Type = "Appointment",
+            IsRead = false,
+            CreatedAt = DateTime.UtcNow
+        });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -175,7 +191,14 @@ public class ClientAppointmentsController : Controller
             CreatedAt = DateTime.UtcNow
         };
 
+
         _context.Appointments.Add(appointment);
+
+        AddClientNotification(
+            client.Id,
+            "Appointment request received",
+            $"Your appointment request for {appointment.StartTime:dd MMM yyyy, hh:mm tt} has been submitted and is waiting for your trainer's approval.");
+
         await _context.SaveChangesAsync();
 
         TempData["Success"] =
@@ -216,10 +239,17 @@ public class ClientAppointmentsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+
         appointment.Status = "Cancelled";
         appointment.UpdatedAt = DateTime.UtcNow;
 
+        AddClientNotification(
+            appointment.ClientProfileId,
+            "Appointment cancelled",
+            $"Your appointment scheduled for {appointment.StartTime:dd MMM yyyy, hh:mm tt} has been cancelled successfully.");
+
         await _context.SaveChangesAsync();
+
 
         TempData["Success"] = "Your appointment has been cancelled.";
 

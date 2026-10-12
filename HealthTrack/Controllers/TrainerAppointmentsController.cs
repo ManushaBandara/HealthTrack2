@@ -30,6 +30,22 @@ public class TrainerAppointmentsController : Controller
             .FirstOrDefaultAsync(t => t.UserId == userId);
     }
 
+    private void AddClientNotification(
+    int clientProfileId,
+    string title,
+    string message)
+    {
+        _context.ClientNotifications.Add(new ClientNotification
+        {
+            ClientProfileId = clientProfileId,
+            Title = title,
+            Message = message,
+            Type = "Appointment",
+            IsRead = false,
+            CreatedAt = DateTime.UtcNow
+        });
+    }
+
     private IQueryable<Appointment> TrainerAppointments(int trainerId)
     {
         return _context.Appointments
@@ -193,10 +209,48 @@ public class TrainerAppointmentsController : Controller
             }
         }
 
+
         appointment.Status = newStatus;
         appointment.UpdatedAt = DateTime.UtcNow;
 
+        var appointmentTime = appointment.StartTime
+            .ToString("dd MMM yyyy, hh:mm tt");
+
+        var notification = newStatus switch
+        {
+            "Approved" => (
+                Title: "Appointment approved",
+                Message: $"Your appointment on {appointmentTime} has been approved by your trainer."
+            ),
+            "Rejected" => (
+                Title: "Appointment request rejected",
+                Message: $"Your appointment request for {appointmentTime} has been rejected by your trainer."
+            ),
+            "Cancelled" => (
+                Title: "Appointment cancelled",
+                Message: $"Your trainer cancelled your appointment scheduled for {appointmentTime}."
+            ),
+            "Completed" => (
+                Title: "Appointment completed",
+                Message: $"Your appointment scheduled for {appointmentTime} has been marked as completed."
+            ),
+            "NoShow" => (
+                Title: "Appointment status updated",
+                Message: $"Your appointment scheduled for {appointmentTime} has been marked as a no-show."
+            ),
+            _ => (
+                Title: "Appointment updated",
+                Message: "Your trainer updated your appointment."
+            )
+        };
+
+        AddClientNotification(
+            appointment.ClientProfileId,
+            notification.Title,
+            notification.Message);
+
         await _context.SaveChangesAsync();
+
 
         TempData["Success"] = newStatus switch
         {
@@ -308,9 +362,15 @@ public class TrainerAppointmentsController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
+
         appointment.StartTime = model.StartTime;
         appointment.DurationMinutes = model.DurationMinutes;
         appointment.UpdatedAt = DateTime.UtcNow;
+
+        AddClientNotification(
+            appointment.ClientProfileId,
+            "Appointment rescheduled",
+            $"Your trainer rescheduled your appointment to {appointment.StartTime:dd MMM yyyy, hh:mm tt} ({appointment.DurationMinutes} minutes).");
 
         await _context.SaveChangesAsync();
 
