@@ -1,23 +1,19 @@
-﻿@{
+﻿
+@{
     var fullName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
-    ?? User.Identity?.Name
-    ?? "User";
+        ?? User.Identity?.Name
+        ?? "User";
 
-
-var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                        .FirstOrDefault()
-               ?? "User";
+    var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .FirstOrDefault() ?? "User";
 
     var role =
         User.IsInRole("Admin") ? "Administrator" :
         User.IsInRole("Trainer") ? "Trainer" :
         "Client";
-
-
 }
 
 <header class="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-zinc-800/80 bg-black/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-
 
     <!-- Left -->
     <div class="flex items-center gap-4">
@@ -27,114 +23,102 @@ var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 onclick="openSidebar()"
                 aria-label="Open navigation"
                 class="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-900 hover:text-white lg:hidden">
-
             <i data-lucide="menu" class="h-[18px] w-[18px]"></i>
-
         </button>
-
 
         <!-- Welcome -->
         <div class="hidden sm:block">
-
             <p class="text-[13px] font-medium text-zinc-500">
-
                 Welcome back,
-
-                <span class="font-semibold text-zinc-200">
-                    @firstName
-                </span>
-
+                <span class="font-semibold text-zinc-200">@firstName</span>
             </p>
-
         </div>
-
     </div>
-
 
     <!-- Right -->
     <div class="flex items-center gap-2 sm:gap-4">
 
-        <!-- Notifications Popup -->
-        @if (User.IsInRole("Client"))
-        {
-            <div id="notificationWrapper" class="relative">
 
-                <button type="button"
-                        id="notificationToggle"
-                        aria-label="Open notifications"
-                        aria-expanded="false"
-                        class="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+    <!-- Notifications: Client and Trainer only -->
+    @if (User.IsInRole("Client") || User.IsInRole("Trainer"))
+    {
+        <div id="notificationWrapper" class="relative">
 
-                    <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
+            <button type="button"
+                    id="notificationToggle"
+                    aria-label="Open notifications"
+                    aria-expanded="false"
+                    class="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
 
-                    <span id="notificationBadge"
-                          class="absolute -right-1 -top-1 hidden min-w-4 h-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
-                    </span>
-                </button>
+                <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
 
-                <div id="notificationPopup"
-                     class="absolute right-0 top-12 z-50 hidden w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black/50">
+                <span id="notificationBadge"
+                      class="absolute -right-1 -top-1 hidden min-w-4 h-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                </span>
+            </button>
 
-                    <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-                        <div>
-                            <h3 class="text-sm font-semibold text-white">Notifications</h3>
-                            <p id="notificationSubtitle" class="mt-1 text-xs text-zinc-500">
-                                Your latest updates
-                            </p>
-                        </div>
+            <!-- Notification Popup -->
+            <div id="notificationPopup"
+                 class="absolute right-0 top-12 z-50 hidden w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl shadow-black/50">
 
-                        <button type="button"
-                                id="markAllNotificationsRead"
-                                class="text-xs font-medium text-red-400 hover:text-red-300">
-                            Mark all read
-                        </button>
+                <!-- Popup Header -->
+                <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">
+                            Notifications
+                        </h3>
+
+                        <p id="notificationSubtitle"
+                           class="mt-1 text-xs text-zinc-500">
+                            Your latest updates
+                        </p>
                     </div>
 
-                    <div id="notificationList" class="max-h-[380px] overflow-y-auto">
-                        <div class="px-4 py-8 text-center text-sm text-zinc-500">
-                            Loading notifications...
-                        </div>
+                    <button type="button"
+                            id="markAllNotificationsRead"
+                            class="text-xs font-medium text-red-400 hover:text-red-300">
+                        Mark all read
+                    </button>
+                </div>
+
+                <!-- Notification List -->
+                <div id="notificationList" class="max-h-[380px] overflow-y-auto">
+                    <div class="px-4 py-8 text-center text-sm text-zinc-500">
+                        Loading notifications...
                     </div>
+                </div>
 
-                    <div class="border-t border-zinc-800 p-3">
-
+                <!-- Popup Footer -->
+                <div class="border-t border-zinc-800 p-3">
                     <a asp-controller="ClientNotifications"
                        asp-action="Index"
                        class="block rounded-lg py-2 text-center text-sm font-semibold text-zinc-300 transition hover:bg-zinc-900 hover:text-white">
                         View all notifications
                     </a>
-                    </div>
                 </div>
-
-                <form id="notificationTokenForm" class="hidden">
-                    @Html.AntiForgeryToken()
-                </form>
             </div>
-        }
+
+            <!-- Anti-forgery Token -->
+            <form id="notificationTokenForm" class="hidden">
+                @Html.AntiForgeryToken()
+            </form>
+
+        </div>
+    }
 
         <!-- Divider -->
-
         <div class="hidden h-7 w-px bg-zinc-800 sm:block"></div>
 
-
         <!-- User -->
-
         <div class="flex items-center gap-3">
 
-
             <!-- Avatar -->
-
             <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-900 text-[13px] font-bold text-zinc-200 ring-1 ring-zinc-800">
-
                 @firstName.Substring(0, 1).ToUpper()
-
             </div>
 
-
             <!-- User information -->
-
             <div class="hidden text-right sm:block">
-
                 <p class="text-[13px] font-semibold leading-5 text-zinc-100">
                     @fullName
                 </p>
@@ -142,245 +126,272 @@ var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 <p class="text-[11px] font-medium text-zinc-500">
                     @role
                 </p>
-
             </div>
 
-
             <!-- Chevron -->
-
             <i data-lucide="chevron-down"
                class="hidden h-4 w-4 text-zinc-600 sm:block">
             </i>
-
         </div>
-
     </div>
-
-
 </header>
 
+<script>
+    (() => {
+        const wrapper = document.getElementById("notificationWrapper");
 
+        if (!wrapper || wrapper.dataset.initialized === "true") {
+            return;
+        }
 
-@if (User.IsInRole("Client"))
-{
-    <script>
-        (() => {
-            const wrapper = document.getElementById("notificationWrapper");
-            if (!wrapper || wrapper.dataset.initialized === "true") return;
-            wrapper.dataset.initialized = "true";
+        wrapper.dataset.initialized = "true";
 
-            const toggle = document.getElementById("notificationToggle");
-            const popup = document.getElementById("notificationPopup");
-            const list = document.getElementById("notificationList");
-            const badge = document.getElementById("notificationBadge");
-            const subtitle = document.getElementById("notificationSubtitle");
-            const markAllButton = document.getElementById("markAllNotificationsRead");
-            const token = wrapper.querySelector(
-                'input[name="__RequestVerificationToken"]'
-            )?.value;
+        const toggle = document.getElementById("notificationToggle");
+        const popup = document.getElementById("notificationPopup");
+        const list = document.getElementById("notificationList");
+        const badge = document.getElementById("notificationBadge");
+        const subtitle = document.getElementById("notificationSubtitle");
+        const markAllButton = document.getElementById("markAllNotificationsRead");
 
-            const recentUrl = '@Url.Action("Recent", "Notifications")';
-            const countUrl = '@Url.Action("UnreadCount", "Notifications")';
-            const markReadUrl = '@Url.Action("MarkAsRead", "Notifications")';
-            const markAllUrl = '@Url.Action("MarkAllAsRead", "Notifications")';
+        const token = document.querySelector(
+            '#notificationTokenForm input[name="__RequestVerificationToken"]'
+        )?.value;
 
-            let notifications = [];
-            let loading = false;
+        const recentUrl = '@Url.Action("Recent", "Notifications")';
+        const countUrl = '@Url.Action("UnreadCount", "Notifications")';
+        const markReadUrl = '@Url.Action("MarkAsRead", "Notifications")';
+        const markAllUrl = '@Url.Action("MarkAllAsRead", "Notifications")';
 
-            function escapeHtml(value) {
-                return String(value ?? "").replace(/[&<>"']/g, char => ({
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                })[char]);
+        let notifications = [];
+        let loading = false;
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function formatDate(value) {
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return "";
             }
 
-            function formatDate(value) {
-                const date = new Date(value);
-                if (Number.isNaN(date.getTime())) return "";
+            return date.toLocaleString([], {
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit"
+            });
+        }
 
-                return date.toLocaleString([], {
-                    day: "numeric",
-                    month: "short",
-                    hour: "numeric",
-                    minute: "2-digit"
-                });
+        function updateBadge(count) {
+            const unread = Number(count) || 0;
+
+            badge.textContent = unread > 99 ? "99+" : String(unread);
+            badge.classList.toggle("hidden", unread === 0);
+            badge.classList.toggle("flex", unread > 0);
+
+            subtitle.textContent = unread === 0
+                ? "You're all caught up"
+                : `${unread} unread notification${unread === 1 ? "" : "s"}`;
+
+            markAllButton.classList.toggle("hidden", unread === 0);
+        }
+
+        function renderNotifications() {
+            if (notifications.length === 0) {
+                list.innerHTML = `
+                    <div class="px-5 py-10 text-center">
+                        <div class="text-2xl text-zinc-600">♧</div>
+                        <p class="mt-3 text-sm font-medium text-zinc-300">
+                            No notifications yet
+                        </p>
+                        <p class="mt-1 text-xs text-zinc-500">
+                            New updates will appear here.
+                        </p>
+                    </div>`;
+
+                return;
             }
 
-            function updateBadge(count) {
-                const unread = Number(count) || 0;
+            list.innerHTML = notifications.map(n => `
+                <div class="border-b border-zinc-800/70 last:border-b-0
+                            ${n.isRead ? "" : "bg-red-500/[0.04]"}">
+                    <div class="flex gap-3 px-4 py-4">
 
-                badge.textContent = unread > 99 ? "99+" : String(unread);
-                badge.classList.toggle("hidden", unread === 0);
-                badge.classList.toggle("flex", unread > 0);
+                        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full
+                            ${n.isRead ? "bg-zinc-700" : "bg-red-500"}">
+                        </span>
 
-                subtitle.textContent = unread === 0
-                    ? "You're all caught up"
-                    : `${unread} unread notification${unread === 1 ? "" : "s"}`;
+                        <div class="min-w-0 flex-1">
 
-                markAllButton.classList.toggle("hidden", unread === 0);
-            }
-
-            function renderNotifications() {
-                if (notifications.length === 0) {
-                    list.innerHTML = `
-                        <div class="px-5 py-10 text-center">
-                            <div class="text-2xl text-zinc-600">♧</div>
-                            <p class="mt-3 text-sm font-medium text-zinc-300">
-                                No notifications yet
+                            <p class="text-sm font-semibold
+                                ${n.isRead ? "text-zinc-300" : "text-white"}">
+                                ${escapeHtml(n.title)}
                             </p>
-                            <p class="mt-1 text-xs text-zinc-500">
-                                New updates will appear here.
+
+                            <p class="mt-1 whitespace-pre-line break-words text-xs leading-5 text-zinc-400">
+                                ${escapeHtml(n.message)}
                             </p>
-                        </div>`;
-                    return;
-                }
 
-                list.innerHTML = notifications.map(n => `
-                    <div class="border-b border-zinc-800/70 last:border-b-0
-                                ${n.isRead ? "" : "bg-red-500/[0.04]"}">
-                        <div class="flex gap-3 px-4 py-4">
-                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full
-                                ${n.isRead ? "bg-zinc-700" : "bg-red-500"}"></span>
+                            <div class="mt-2 flex items-center justify-between gap-2">
 
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm font-semibold
-                                    ${n.isRead ? "text-zinc-300" : "text-white"}">
-                                    ${escapeHtml(n.title)}
-                                </p>
+                                <span class="text-[11px] text-zinc-600">
+                                    ${escapeHtml(formatDate(n.createdAt))}
+                                </span>
 
-                                <p class="mt-1 whitespace-pre-line break-words text-xs leading-5 text-zinc-400">
-                                    ${escapeHtml(n.message)}
-                                </p>
-
-                                <div class="mt-2 flex items-center justify-between gap-2">
-                                    <span class="text-[11px] text-zinc-600">
-                                        ${escapeHtml(formatDate(n.createdAt))}
-                                    </span>
-
-                                    ${n.isRead ? "" : `
-                                        <button type="button"
+                                ${n.isRead ? "" : `
+                                    <button type="button"
                                             data-mark-read="${Number(n.id)}"
                                             class="shrink-0 text-xs font-medium text-red-400 hover:text-red-300">
-                                            Mark read
-                                        </button>`}
-                                </div>
+                                        Mark read
+                                    </button>
+                                `}
                             </div>
                         </div>
                     </div>
-                `).join("");
+                </div>
+            `).join("");
+        }
+
+        async function loadNotifications() {
+            if (loading) {
+                return;
             }
 
-            async function loadNotifications() {
-                if (loading) return;
-                loading = true;
+            loading = true;
+
+            list.innerHTML = `
+                <div class="px-4 py-8 text-center text-sm text-zinc-500">
+                    Loading notifications...
+                </div>`;
+
+            try {
+                const [recentResponse, countResponse] = await Promise.all([
+                    fetch(recentUrl, {
+                        headers: { Accept: "application/json" }
+                    }),
+                    fetch(countUrl, {
+                        headers: { Accept: "application/json" }
+                    })
+                ]);
+
+                if (!recentResponse.ok || !countResponse.ok) {
+                    throw new Error("Failed to load notifications");
+                }
+
+                notifications = await recentResponse.json();
+
+                const countData = await countResponse.json();
+
+                updateBadge(countData.count);
+                renderNotifications();
+
+            } catch (error) {
                 list.innerHTML = `
-                    <div class="px-4 py-8 text-center text-sm text-zinc-500">
-                        Loading notifications...
-                    </div>`;
+                    <p class="px-4 py-6 text-center text-sm text-red-400">
+                        Couldn't load notifications. Please try again.
+                    </p>`;
 
-                try {
-                    const [recentResponse, countResponse] = await Promise.all([
-                        fetch(recentUrl, { headers: { Accept: "application/json" } }),
-                        fetch(countUrl, { headers: { Accept: "application/json" } })
-                    ]);
+                console.error("Notification loading error:", error);
 
-                    if (!recentResponse.ok || !countResponse.ok) {
-                        throw new Error("Failed to load notifications");
-                    }
+            } finally {
+                loading = false;
+            }
+        }
 
-                    notifications = await recentResponse.json();
-                    const countData = await countResponse.json();
-
-                    updateBadge(countData.count);
-                    renderNotifications();
-                } catch (error) {
-                    list.innerHTML = `
-                        <p class="px-4 py-6 text-center text-sm text-red-400">
-                            Couldn't load notifications. Please try again.
-                        </p>`;
-                    console.error(error);
-                } finally {
-                    loading = false;
-                }
+        async function postAction(url, data = {}) {
+            if (!token) {
+                throw new Error("Anti-forgery token missing");
             }
 
-            async function postAction(url, data = {}) {
-                if (!token) throw new Error("Anti-forgery token missing");
+            const body = new URLSearchParams({
+                ...data,
+                __RequestVerificationToken: token
+            });
 
-                const body = new URLSearchParams({
-                    ...data,
-                    __RequestVerificationToken: token
-                });
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body
+            });
 
-                const response = await fetch(url, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body
-                });
+            if (!response.ok) {
+                throw new Error("Notification update failed");
+            }
 
-                if (!response.ok) {
-                    throw new Error("Notification update failed");
-                }
+            await loadNotifications();
+        }
 
+        // Open / close popup
+        toggle.addEventListener("click", async event => {
+            event.stopPropagation();
+
+            const opening = popup.classList.contains("hidden");
+
+            popup.classList.toggle("hidden", !opening);
+            toggle.setAttribute("aria-expanded", String(opening));
+
+            if (opening) {
                 await loadNotifications();
             }
+        });
 
-            toggle.addEventListener("click", async event => {
-                event.stopPropagation();
+        // Mark individual notification as read
+        popup.addEventListener("click", async event => {
+            const button = event.target.closest("[data-mark-read]");
 
-                const opening = popup.classList.contains("hidden");
-                popup.classList.toggle("hidden", !opening);
-                toggle.setAttribute("aria-expanded", String(opening));
+            if (!button) {
+                return;
+            }
 
-                if (opening) {
-                    await loadNotifications();
-                }
-            });
+            button.disabled = true;
 
-            popup.addEventListener("click", async event => {
-                const button = event.target.closest("[data-mark-read]");
-                if (!button) return;
+            try {
+                await postAction(markReadUrl, {
+                    id: button.dataset.markRead
+                });
+            } catch (error) {
+                button.disabled = false;
+                console.error(error);
 
-                button.disabled = true;
+                alert("Couldn't update the notification. Please try again.");
+            }
+        });
 
-                try {
-                    await postAction(markReadUrl, {
-                        id: button.dataset.markRead
-                    });
-                } catch (error) {
-                    button.disabled = false;
-                    console.error(error);
-                    alert("Couldn't update the notification. Please try again.");
-                }
-            });
+        // Mark all notifications as read
+        markAllButton.addEventListener("click", async () => {
+            markAllButton.disabled = true;
 
-            markAllButton.addEventListener("click", async () => {
-                markAllButton.disabled = true;
+            try {
+                await postAction(markAllUrl);
+            } catch (error) {
+                console.error(error);
 
-                try {
-                    await postAction(markAllUrl);
-                } catch (error) {
-                    console.error(error);
-                    alert("Couldn't update notifications. Please try again.");
-                } finally {
-                    markAllButton.disabled = false;
-                }
-            });
+                alert("Couldn't update notifications. Please try again.");
+            } finally {
+                markAllButton.disabled = false;
+            }
+        });
 
-            document.addEventListener("click", event => {
-                if (!wrapper.contains(event.target)) {
-                    popup.classList.add("hidden");
-                    toggle.setAttribute("aria-expanded", "false");
-                }
-            });
+        // Close popup when clicking outside
+        document.addEventListener("click", event => {
+            if (!wrapper.contains(event.target)) {
+                popup.classList.add("hidden");
+                toggle.setAttribute("aria-expanded", "false");
+            }
+        });
 
-            loadNotifications();
-        })();
-    </script>
-}
+        // Load unread count when the header is initialized
+        loadNotifications();
+    })();
+</script>

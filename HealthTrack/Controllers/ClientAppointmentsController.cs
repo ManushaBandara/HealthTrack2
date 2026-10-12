@@ -1,5 +1,4 @@
-﻿
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using HealthTrack.Data;
 using HealthTrack.Models;
 using HealthTrack.ViewModels;
@@ -30,14 +29,33 @@ public class ClientAppointmentsController : Controller
             .FirstOrDefaultAsync(c => c.UserId == userId);
     }
 
+    // Create a notification for a client.
     private void AddClientNotification(
-    int clientProfileId,
-    string title,
-    string message)
+        int clientProfileId,
+        string title,
+        string message)
     {
         _context.ClientNotifications.Add(new ClientNotification
         {
             ClientProfileId = clientProfileId,
+            Title = title,
+            Message = message,
+            Type = "Appointment",
+            IsRead = false,
+            CreatedAt = DateTime.UtcNow
+        });
+    }
+
+    // Create a notification for a trainer.
+    private void AddTrainerNotification(
+        string trainerUserId,
+        string title,
+        string message)
+    {
+        _context.ClientNotifications.Add(new ClientNotification
+        {
+            ClientProfileId = null,
+            RecipientUserId = trainerUserId,
             Title = title,
             Message = message,
             Type = "Appointment",
@@ -82,8 +100,10 @@ public class ClientAppointmentsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        var trainerId = client.TrainerId.Value;
+
         var trainerExists = await _context.TrainerProfiles
-            .AnyAsync(t => t.Id == client.TrainerId.Value);
+            .AnyAsync(t => t.Id == trainerId);
 
         if (!trainerExists)
         {
@@ -121,10 +141,13 @@ public class ClientAppointmentsController : Controller
 
         var trainerId = client.TrainerId.Value;
 
-        var trainerExists = await _context.TrainerProfiles
-            .AnyAsync(t => t.Id == trainerId);
+        // Get the assigned trainer's Identity User ID.
+        var trainerUserId = await _context.TrainerProfiles
+            .Where(t => t.Id == trainerId)
+            .Select(t => t.User.Id)
+            .FirstOrDefaultAsync();
 
-        if (!trainerExists)
+        if (string.IsNullOrWhiteSpace(trainerUserId))
         {
             TempData["Error"] =
                 "Your assigned trainer could not be found. Please contact support.";
@@ -150,10 +173,10 @@ public class ClientAppointmentsController : Controller
             return View(model);
 
         var requestedStart = model.StartTime;
-        var requestedEnd = requestedStart.AddMinutes(model.DurationMinutes);
+        var requestedEnd = requestedStart.AddMinutes(
+            model.DurationMinutes);
 
-        // Only pending and approved appointments block a time slot.
-        // Rejected and cancelled requests do not reserve the trainer's time.
+        // Pending and approved appointments block overlapping time slots.
         var existingAppointments = await _context.Appointments
             .Where(a =>
                 a.TrainerProfileId == trainerId &&
@@ -163,7 +186,8 @@ public class ClientAppointmentsController : Controller
 
         var hasConflict = existingAppointments.Any(a =>
         {
-            var existingEnd = a.StartTime.AddMinutes(a.DurationMinutes);
+            var existingEnd = a.StartTime.AddMinutes(
+                a.DurationMinutes);
 
             return requestedStart < existingEnd &&
                    requestedEnd > a.StartTime;
@@ -191,13 +215,19 @@ public class ClientAppointmentsController : Controller
             CreatedAt = DateTime.UtcNow
         };
 
-
         _context.Appointments.Add(appointment);
 
+        // Notify the client that the request was submitted.
         AddClientNotification(
             client.Id,
             "Appointment request received",
             $"Your appointment request for {appointment.StartTime:dd MMM yyyy, hh:mm tt} has been submitted and is waiting for your trainer's approval.");
+
+        // Notify the assigned trainer about the new request.
+        AddTrainerNotification(
+            trainerUserId,
+            "New appointment request",
+            $"A client has requested an appointment for {appointment.StartTime:dd MMM yyyy, hh:mm tt}. Please review the request.");
 
         await _context.SaveChangesAsync();
 
@@ -239,7 +269,6 @@ public class ClientAppointmentsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-
         appointment.Status = "Cancelled";
         appointment.UpdatedAt = DateTime.UtcNow;
 
@@ -250,8 +279,8 @@ public class ClientAppointmentsController : Controller
 
         await _context.SaveChangesAsync();
 
-
-        TempData["Success"] = "Your appointment has been cancelled.";
+        TempData["Success"] =
+            "Your appointment has been cancelled.";
 
         return RedirectToAction(nameof(Index));
     }

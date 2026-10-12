@@ -1,13 +1,14 @@
 ﻿
 using System.Security.Claims;
 using HealthTrack.Data;
+using HealthTrack.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace HealthTrack.Controllers;
 
-[Authorize(Roles = "Client")]
+[Authorize(Roles = "Client,Trainer,Admin")]
 public class NotificationsController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -17,30 +18,49 @@ public class NotificationsController : Controller
         _context = context;
     }
 
-    private async Task<int?> GetCurrentClientIdAsync()
+    // Returns notifications belonging only to the logged-in user.
+    private async Task<IQueryable<ClientNotification>?> GetCurrentUserNotificationsAsync()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (string.IsNullOrEmpty(userId))
             return null;
 
-        return await _context.ClientProfiles
-            .Where(c => c.UserId == userId)
-            .Select(c => (int?)c.Id)
-            .FirstOrDefaultAsync();
+        // Client notifications use the existing ClientProfileId.
+        if (User.IsInRole("Client"))
+        {
+            var clientId = await _context.ClientProfiles
+                .Where(c => c.UserId == userId)
+                .Select(c => (int?)c.Id)
+                .FirstOrDefaultAsync();
+
+            if (clientId is null)
+                return null;
+
+            return _context.ClientNotifications
+                .Where(n => n.ClientProfileId == clientId.Value);
+        }
+
+        // Trainer and Admin notifications use RecipientUserId.
+        if (User.IsInRole("Trainer") || User.IsInRole("Admin"))
+        {
+            return _context.ClientNotifications
+                .Where(n => n.RecipientUserId == userId);
+        }
+
+        return null;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var clientId = await GetCurrentClientIdAsync();
+        var query = await GetCurrentUserNotificationsAsync();
 
-        if (clientId is null)
+        if (query is null)
             return Forbid();
 
-        var notifications = await _context.ClientNotifications
+        var notifications = await query
             .AsNoTracking()
-            .Where(n => n.ClientProfileId == clientId.Value)
             .OrderByDescending(n => n.CreatedAt)
             .Take(50)
             .ToListAsync();
@@ -51,31 +71,27 @@ public class NotificationsController : Controller
     [HttpGet]
     public async Task<IActionResult> UnreadCount()
     {
-        var clientId = await GetCurrentClientIdAsync();
+        var query = await GetCurrentUserNotificationsAsync();
 
-        if (clientId is null)
+        if (query is null)
             return Forbid();
 
-        var count = await _context.ClientNotifications
-            .CountAsync(n =>
-                n.ClientProfileId == clientId.Value &&
-                !n.IsRead);
+        var count = await query
+            .CountAsync(n => !n.IsRead);
 
         return Json(new { count });
     }
 
-
     [HttpGet]
     public async Task<IActionResult> Recent()
     {
-        var clientId = await GetCurrentClientIdAsync();
+        var query = await GetCurrentUserNotificationsAsync();
 
-        if (clientId is null)
+        if (query is null)
             return Forbid();
 
-        var notifications = await _context.ClientNotifications
+        var notifications = await query
             .AsNoTracking()
-            .Where(n => n.ClientProfileId == clientId.Value)
             .OrderByDescending(n => n.CreatedAt)
             .Take(5)
             .Select(n => new
@@ -92,20 +108,17 @@ public class NotificationsController : Controller
         return Json(notifications);
     }
 
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkAsRead(int id)
     {
-        var clientId = await GetCurrentClientIdAsync();
+        var query = await GetCurrentUserNotificationsAsync();
 
-        if (clientId is null)
+        if (query is null)
             return Forbid();
 
-        var notification = await _context.ClientNotifications
-            .FirstOrDefaultAsync(n =>
-                n.Id == id &&
-                n.ClientProfileId == clientId.Value);
+        var notification = await query
+            .FirstOrDefaultAsync(n => n.Id == id);
 
         if (notification is null)
             return NotFound();
@@ -125,15 +138,13 @@ public class NotificationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkAllAsRead()
     {
-        var clientId = await GetCurrentClientIdAsync();
+        var query = await GetCurrentUserNotificationsAsync();
 
-        if (clientId is null)
+        if (query is null)
             return Forbid();
 
-        var unreadNotifications = await _context.ClientNotifications
-            .Where(n =>
-                n.ClientProfileId == clientId.Value &&
-                !n.IsRead)
+        var unreadNotifications = await query
+            .Where(n => !n.IsRead)
             .ToListAsync();
 
         var readAt = DateTime.UtcNow;

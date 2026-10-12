@@ -1,4 +1,5 @@
-﻿using HealthTrack.Models;
+﻿
+using HealthTrack.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,27 +17,22 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<TrainerProfile> TrainerProfiles => Set<TrainerProfile>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
-
-
     public DbSet<WorkoutPlan> WorkoutPlans => Set<WorkoutPlan>();
-
     public DbSet<WorkoutExercise> WorkoutExercises => Set<WorkoutExercise>();
 
     public DbSet<ClientWorkoutPlan> ClientWorkoutPlans
         => Set<ClientWorkoutPlan>();
 
-
-
-
     public DbSet<DietPlan> DietPlans => Set<DietPlan>();
-
     public DbSet<DietMeal> DietMeals => Set<DietMeal>();
-
     public DbSet<ClientDietPlan> ClientDietPlans => Set<ClientDietPlan>();
-    public DbSet<ClientProgressEntry> ClientProgressEntries { get; set; }
+
+    public DbSet<ClientProgressEntry> ClientProgressEntries
+    { get; set; }
 
     public DbSet<ClientNotification> ClientNotifications
-    => Set<ClientNotification>();
+        => Set<ClientNotification>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -153,7 +149,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasMaxLength(20)
                 .IsRequired();
 
-            // A client cannot receive the same plan twice.
             entity.HasIndex(x => new
             {
                 x.WorkoutPlanId,
@@ -162,7 +157,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(x => x.ClientProfileId);
         });
-
 
         builder.Entity<DietPlan>(entity =>
         {
@@ -219,7 +213,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(x => x.FatGrams)
                 .HasPrecision(7, 2);
 
-            entity.HasIndex(x => new { x.DietPlanId, x.Order });
+            entity.HasIndex(x => new
+            {
+                x.DietPlanId,
+                x.Order
+            });
         });
 
         builder.Entity<ClientDietPlan>(entity =>
@@ -248,7 +246,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(x => x.ClientProfileId);
         });
-
 
         builder.Entity<ClientProgressEntry>(entity =>
         {
@@ -311,16 +308,23 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasMaxLength(40)
                 .IsRequired();
 
+            entity.Property(x => x.RecipientUserId)
+                .HasMaxLength(450);
+
             entity.HasIndex(x => new
             {
                 x.ClientProfileId,
                 x.IsRead,
                 x.CreatedAt
             });
+
+            // Index for Trainer/Admin notifications by Identity user.
+            entity.HasIndex(x => new
+            {
+                x.RecipientUserId,
+                x.IsRead,
+                x.CreatedAt
+            });
         });
     }
-
-
-
-
 }

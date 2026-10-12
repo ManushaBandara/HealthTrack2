@@ -186,7 +186,7 @@ namespace HealthTrack.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClientProfileId")
+                    b.Property<int?>("ClientProfileId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -203,6 +203,10 @@ namespace HealthTrack.Migrations
                     b.Property<DateTime?>("ReadAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("RecipientUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -216,6 +220,8 @@ namespace HealthTrack.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClientProfileId", "IsRead", "CreatedAt");
+
+                    b.HasIndex("RecipientUserId", "IsRead", "CreatedAt");
 
                     b.ToTable("ClientNotifications");
                 });
@@ -761,8 +767,7 @@ namespace HealthTrack.Migrations
                     b.HasOne("HealthTrack.Models.ClientProfile", "Client")
                         .WithMany()
                         .HasForeignKey("ClientProfileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Client");
                 });
