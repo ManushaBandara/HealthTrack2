@@ -549,17 +549,31 @@ public class DietPlansController : Controller
             .Select(a => a.ClientProfileId)
             .ToHashSet();
 
-        // Add newly selected clients without duplicating existing rows.
+
+        // Add new assignments and notify each newly assigned client.
+        var now = DateTime.UtcNow;
+
         foreach (var clientId in selectedIds.Except(existingIds))
         {
             _context.ClientDietPlans.Add(new ClientDietPlan
             {
                 DietPlanId = plan.Id,
                 ClientProfileId = clientId,
-                AssignedAt = DateTime.UtcNow,
+                AssignedAt = now,
                 Status = "Active"
             });
+
+            _context.ClientNotifications.Add(new ClientNotification
+            {
+                ClientProfileId = clientId,
+                Title = "New diet plan assigned",
+                Message = $"Your trainer assigned you the diet plan '{plan.Title}'.",
+                Type = "DietPlan",
+                IsRead = false,
+                CreatedAt = now
+            });
         }
+
 
         await _context.SaveChangesAsync();
 

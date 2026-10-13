@@ -8,10 +8,12 @@ public class ClientNotification
 {
     public int Id { get; set; }
 
-    [Required]
-    public int ClientProfileId { get; set; }
+    public int? ClientProfileId { get; set; }
 
-    public ClientProfile Client { get; set; } = null!;
+    public ClientProfile? Client { get; set; }
+
+    [StringLength(450)]
+    public string? RecipientUserId { get; set; }
 
     [Required]
     [StringLength(80)]

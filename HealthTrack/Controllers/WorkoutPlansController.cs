@@ -345,7 +345,10 @@ public class WorkoutPlansController : Controller
             .Select(a => a.ClientProfileId)
             .ToHashSet();
 
-        // Add only new assignments.
+
+        // Add new assignments and notify each newly assigned client.
+        var now = DateTime.UtcNow;
+
         foreach (var clientId in model.SelectedClientIds)
         {
             if (!existingIds.Contains(clientId))
@@ -354,8 +357,18 @@ public class WorkoutPlansController : Controller
                 {
                     WorkoutPlanId = plan.Id,
                     ClientProfileId = clientId,
-                    AssignedAt = DateTime.UtcNow,
+                    AssignedAt = now,
                     Status = "Active"
+                });
+
+                _context.ClientNotifications.Add(new ClientNotification
+                {
+                    ClientProfileId = clientId,
+                    Title = "New workout plan assigned",
+                    Message = $"Your trainer assigned you the workout plan '{plan.Title}'.",
+                    Type = "WorkoutPlan",
+                    IsRead = false,
+                    CreatedAt = now
                 });
             }
         }
