@@ -151,9 +151,9 @@
                                     @client.User?.Email
                                 </td>
                                 <td class="px-5 py-4">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium @(string.IsNullOrWhiteSpace(client.Gender) || !client.HeightCm.HasValue ? "bg-amber-500/10 text-amber-400" : "bg-emerald-500/10 text-emerald-400")">
-                                        <span class="h-2 w-2 rounded-full @(string.IsNullOrWhiteSpace(client.Gender) || !client.HeightCm.HasValue ? "bg-amber-400" : "bg-emerald-400")"></span>
-                                        @(string.IsNullOrWhiteSpace(client.Gender) || !client.HeightCm.HasValue ? "Incomplete Profile" : "Profile Complete")
+                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-400">
+                                        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                                        Active Client
                                     </span>
                                 </td>
                                 <td class="px-5 py-4 text-right">
