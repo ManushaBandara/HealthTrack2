@@ -33,24 +33,13 @@
     </div>
 
     <!-- Statistics -->
-    <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-            <div class="flex items-center justify-between">
-                <p class="text-sm text-zinc-400">Total assigned</p>
-                <i data-lucide="users" class="h-5 w-5 text-blue-400"></i>
-            </div>
-            <p class="mt-4 text-3xl font-bold">@Model.TotalClients</p>
-            <p class="mt-1 text-xs text-zinc-500">Clients linked to your trainer profile</p>
+    <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+        <div class="flex items-center justify-between">
+            <p class="text-sm text-zinc-400">Total assigned</p>
+            <i data-lucide="users" class="h-5 w-5 text-blue-400"></i>
         </div>
-
-        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-            <div class="flex items-center justify-between">
-                <p class="text-sm text-zinc-400">Height recorded</p>
-                <i data-lucide="ruler" class="h-5 w-5 text-red-400"></i>
-            </div>
-            <p class="mt-4 text-3xl font-bold">@Model.ClientsWithHeight</p>
-            <p class="mt-1 text-xs text-zinc-500">Assigned clients with height information</p>
-        </div>
+        <p class="mt-4 text-3xl font-bold">@Model.TotalClients</p>
+        <p class="mt-1 text-xs text-zinc-500">Clients linked to your trainer profile</p>
     </div>
 
     <!-- Client directory -->
@@ -132,9 +121,8 @@
                     <thead class="border-b border-zinc-800 bg-zinc-950/60 text-xs uppercase tracking-wider text-zinc-500">
                         <tr>
                             <th class="px-5 py-4 font-medium">Client</th>
-                            <th class="px-5 py-4 font-medium">Gender</th>
-                            <th class="px-5 py-4 font-medium">Height</th>
-                            <th class="px-5 py-4 font-medium">Profile</th>
+                            <th class="px-5 py-4 font-medium">Email</th>
+                            <th class="px-5 py-4 font-medium">Status</th>
                             <th class="px-5 py-4 text-right font-medium">Action</th>
                         </tr>
                     </thead>
@@ -156,32 +144,17 @@
                                         </div>
                                         <div class="min-w-0">
                                             <p class="font-semibold text-zinc-100">@clientName</p>
-                                            <p class="mt-1 text-xs text-zinc-500">@client.User?.Email</p>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="px-5 py-4 text-zinc-300">
-                                    @(string.IsNullOrWhiteSpace(client.Gender) ? "Not provided" : client.Gender)
-                                </td>
-                                <td class="px-5 py-4 text-zinc-300">
-                                    @(client.HeightCm.HasValue ? $"{client.HeightCm.Value:0.##} cm" : "Not recorded")
+                                <td class="px-5 py-4 text-xs text-zinc-400">
+                                    @client.User?.Email
                                 </td>
                                 <td class="px-5 py-4">
-                                    @if (client.HeightCm.HasValue &&
-                                                                !string.IsNullOrWhiteSpace(client.Gender))
-                                    {
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                                            <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
-                                            Details available
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400">
-                                            <i data-lucide="info" class="h-3.5 w-3.5"></i>
-                                            Incomplete
-                                        </span>
-                                    }
+                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium @(string.IsNullOrWhiteSpace(client.Gender) || !client.HeightCm.HasValue ? "bg-amber-500/10 text-amber-400" : "bg-emerald-500/10 text-emerald-400")">
+                                        <span class="h-2 w-2 rounded-full @(string.IsNullOrWhiteSpace(client.Gender) || !client.HeightCm.HasValue ? "bg-amber-400" : "bg-emerald-400")"></span>
+                                        @(string.IsNullOrWhiteSpace(client.Gender) || !client.HeightCm.HasValue ? "Incomplete Profile" : "Profile Complete")
+                                    </span>
                                 </td>
                                 <td class="px-5 py-4 text-right">
                                     <a asp-controller="TrainerClients"

@@ -12,6 +12,7 @@
     var latestProgress = ViewBag.LatestProgress as HealthTrack.Models.ClientProgressEntry;
     var progressEntries = ViewBag.ProgressEntries as List<HealthTrack.Models.ClientProgressEntry>;
     var workoutPlans = ViewBag.WorkoutPlans as List<HealthTrack.Models.ClientWorkoutPlan>;
+    var dietPlans = ViewBag.DietPlans as List<HealthTrack.Models.ClientDietPlan>;
     var bmi = ViewBag.BMI as decimal?;
 }
 
@@ -49,30 +50,10 @@
         </div>
     </section>
 
-    @* <section>
-        <h2 class="mb-4 text-lg font-bold">Basic Information</h2>
+    <section>
+        <h2 class="mb-4 text-lg font-bold">Client Information</h2>
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-                <div class="flex items-center gap-3 text-zinc-400">
-                    <i data-lucide="ruler" class="h-5 w-5 text-red-400"></i>
-                    <span class="text-sm">Height</span>
-                </div>
-                <p class="mt-5 text-2xl font-bold">
-                    @(Model.HeightCm.HasValue ? $"{Model.HeightCm.Value:0.##} cm" : "Not recorded")
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-                <div class="flex items-center gap-3 text-zinc-400">
-                    <i data-lucide="user-round" class="h-5 w-5 text-red-400"></i>
-                    <span class="text-sm">Gender</span>
-                </div>
-                <p class="mt-5 text-2xl font-bold">
-                    @(string.IsNullOrWhiteSpace(Model.Gender) ? "Not provided" : Model.Gender)
-                </p>
-            </div>
-
+        <div class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
                 <div class="flex items-center gap-3 text-zinc-400">
                     <i data-lucide="mail" class="h-5 w-5 text-red-400"></i>
@@ -82,8 +63,18 @@
                     @(Model.User?.Email ?? "Not available")
                 </p>
             </div>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                <div class="flex items-center gap-3 text-zinc-400">
+                    <i data-lucide="calendar" class="h-5 w-5 text-red-400"></i>
+                    <span class="text-sm">Date of birth</span>
+                </div>
+                <p class="mt-5 text-base font-semibold">
+                    @(Model.DateOfBirth.HasValue ? Model.DateOfBirth.Value.ToString("dd MMM yyyy") : "Not recorded")
+                </p>
+            </div>
         </div>
-    </section> *@
+    </section>
 
     @if (latestProgress != null)
     {
@@ -105,12 +96,14 @@
 
                 <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
                     <div class="flex items-center gap-3 text-zinc-400">
-                        <i data-lucide="activity" class="h-5 w-5 text-red-400"></i>
-                        <span class="text-sm">Height (record)</span>
+                        <i data-lucide="trending-down" class="h-5 w-5 text-red-400"></i>
+                        <span class="text-sm">Total Progress Entries</span>
                     </div>
                     <p class="mt-5 text-2xl font-bold">
-                        @(latestProgress.HeightCm.HasValue ? $"{latestProgress.HeightCm.Value:0.##} cm" : (Model.HeightCm.HasValue ? $"{Model.HeightCm.Value:0.##} cm" : "—"))
+                        @(progressEntries?.Count ?? 0)
+                        <span class="text-base font-normal text-zinc-500">records</span>
                     </p>
+                    <p class="mt-2 text-xs text-zinc-500">Progress milestones tracked</p>
                 </div>
 
                 @if (bmi.HasValue)
@@ -245,14 +238,21 @@
                 {
                     <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
                         <div class="flex items-start justify-between">
-                        <div>
-                            <h3 class="font-semibold text-white">@plan.WorkoutPlan?.Title</h3>
-                            <p class="mt-2 text-sm text-zinc-400">
-                                @(string.IsNullOrWhiteSpace(plan.WorkoutPlan?.Description) ? "No description available" : plan.WorkoutPlan.Description)
-                            </p>
-                                <p class="mt-3 text-xs text-zinc-500">
-                                    Assigned: @plan.AssignedAt.ToString("dd MMM yyyy")
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-semibold text-white">@plan.WorkoutPlan?.Title</h3>
+                                    <span class="rounded-full px-2 py-1 text-xs font-medium @(plan.Status == "Active" ? "bg-green-500/20 text-green-400" : plan.Status == "Completed" ? "bg-blue-500/20 text-blue-400" : "bg-zinc-700 text-zinc-300")">
+                                        @plan.Status
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-sm text-zinc-400">
+                                    @(string.IsNullOrWhiteSpace(plan.WorkoutPlan?.Description) ? "No description available" : plan.WorkoutPlan.Description)
                                 </p>
+                                <div class="mt-3 space-y-1 text-xs text-zinc-500">
+                                    <p>Goal: @(plan.WorkoutPlan?.Goal ?? "Not specified")</p>
+                                    <p>Duration: @(plan.WorkoutPlan?.DurationWeeks ?? 0) weeks</p>
+                                    <p>Assigned: @plan.AssignedAt.ToString("dd MMM yyyy")</p>
+                                </div>
                             </div>
                             <i data-lucide="dumbbell" class="h-5 w-5 text-red-400"></i>
                         </div>
@@ -273,6 +273,59 @@
                     <p class="mt-2 text-sm leading-6 text-zinc-400">
                         No workout plans have been assigned to this client yet. You can assign
                         workout plans to help guide their fitness journey.
+                    </p>
+                </div>
+            </div>
+        </section>
+    }
+
+    @if (dietPlans?.Count > 0)
+    {
+        <section>
+            <h2 class="mb-4 text-lg font-bold">Assigned Diet Plans</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                @foreach (var plan in dietPlans)
+                {
+                    <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-semibold text-white">@plan.DietPlan?.Title</h3>
+                                    <span class="rounded-full px-2 py-1 text-xs font-medium @(plan.Status == "Active" ? "bg-green-500/20 text-green-400" : plan.Status == "Completed" ? "bg-blue-500/20 text-blue-400" : "bg-zinc-700 text-zinc-300")">
+                                        @plan.Status
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-sm text-zinc-400">
+                                    @(string.IsNullOrWhiteSpace(plan.DietPlan?.Description) ? "No description available" : plan.DietPlan.Description)
+                                </p>
+                                <div class="mt-3 space-y-1 text-xs text-zinc-500">
+                                    @if (plan.DietPlan?.DailyCalorieTarget > 0)
+                                    {
+                                        <p>Daily Target: @plan.DietPlan.DailyCalorieTarget.ToString("N0") kcal</p>
+                                    }
+                                    <p>Assigned: @plan.AssignedAt.ToString("dd MMM yyyy")</p>
+                                </div>
+                            </div>
+                            <i data-lucide="apple" class="h-5 w-5 text-red-400"></i>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+            <div class="flex items-start gap-4">
+                <div class="rounded-xl bg-blue-500/10 p-3 text-blue-400">
+                    <i data-lucide="apple" class="h-5 w-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold">No Diet Plans Assigned</h2>
+                    <p class="mt-2 text-sm leading-6 text-zinc-400">
+                        No nutrition plans have been assigned to this client yet. You can assign
+                        diet plans to help manage their nutritional intake.
                     </p>
                 </div>
             </div>

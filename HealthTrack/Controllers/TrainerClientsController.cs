@@ -138,6 +138,15 @@ public class TrainerClientsController : Controller
             .AsNoTracking()
             .Include(w => w.WorkoutPlan)
             .Where(w => w.ClientProfileId == client.Id)
+            .OrderByDescending(w => w.AssignedAt)
+            .ToListAsync();
+
+        // Get assigned diet plans
+        var dietPlans = await _context.ClientDietPlans
+            .AsNoTracking()
+            .Include(d => d.DietPlan)
+            .Where(d => d.ClientProfileId == client.Id)
+            .OrderByDescending(d => d.AssignedAt)
             .ToListAsync();
 
         // Calculate BMI if we have height and latest weight
@@ -157,6 +166,7 @@ public class TrainerClientsController : Controller
         ViewBag.LatestProgress = latestProgress;
         ViewBag.ProgressEntries = progressEntries;
         ViewBag.WorkoutPlans = workoutPlans;
+        ViewBag.DietPlans = dietPlans;
         ViewBag.BMI = bmi;
 
         return View(client);
