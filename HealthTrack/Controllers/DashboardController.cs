@@ -323,9 +323,12 @@ public class DashboardController : Controller
                 }
 
                 // BMI = weight in kg / (height in metres squared).
-                if (client.HeightCm is > 0)
+                // Check height from latest progress entry first, then fall back to client profile
+                decimal? heightCm = latestProgress.HeightCm ?? client.HeightCm;
+                
+                if (heightCm is > 0)
                 {
-                    var heightMetres = client.HeightCm.Value / 100m;
+                    var heightMetres = heightCm.Value / 100m;
 
                     model.BMI = Math.Round(
                         latestProgress.WeightKg /
