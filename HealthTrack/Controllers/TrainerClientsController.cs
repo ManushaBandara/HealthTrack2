@@ -117,6 +117,48 @@ public class TrainerClientsController : Controller
         if (client == null)
             return NotFound();
 
+        // Get latest progress entry
+        var latestProgress = await _context.ClientProgressEntries
+            .AsNoTracking()
+            .Where(p => p.ClientProfileId == client.Id)
+            .OrderByDescending(p => p.RecordedAt)
+            .ThenByDescending(p => p.Id)
+            .FirstOrDefaultAsync();
+
+        // Get all progress entries for history
+        var progressEntries = await _context.ClientProgressEntries
+            .AsNoTracking()
+            .Where(p => p.ClientProfileId == client.Id)
+            .OrderByDescending(p => p.RecordedAt)
+            .ThenByDescending(p => p.Id)
+            .ToListAsync();
+
+        // Get assigned workout plans
+        var workoutPlans = await _context.ClientWorkoutPlans
+            .AsNoTracking()
+            .Include(w => w.WorkoutPlan)
+            .Where(w => w.ClientProfileId == client.Id)
+            .ToListAsync();
+
+        // Calculate BMI if we have height and latest weight
+        decimal? bmi = null;
+        if (latestProgress?.HeightCm.HasValue == true && latestProgress?.WeightKg > 0)
+        {
+            var heightM = latestProgress.HeightCm.Value / 100m;
+            bmi = latestProgress.WeightKg / (heightM * heightM);
+        }
+        else if (client.HeightCm.HasValue && latestProgress?.WeightKg > 0)
+        {
+            var heightM = client.HeightCm.Value / 100m;
+            bmi = latestProgress.WeightKg / (heightM * heightM);
+        }
+
+        // Pass data to view via ViewBag
+        ViewBag.LatestProgress = latestProgress;
+        ViewBag.ProgressEntries = progressEntries;
+        ViewBag.WorkoutPlans = workoutPlans;
+        ViewBag.BMI = bmi;
+
         return View(client);
     }
 }

@@ -294,6 +294,10 @@ namespace HealthTrack.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("HeightCm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
                     b.Property<decimal?>("HipsCm")
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");

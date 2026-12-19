@@ -18,6 +18,10 @@ public class ClientProgressEntry
     [Precision(6, 2)]
     public decimal WeightKg { get; set; }
 
+    [Range(typeof(decimal), "50", "300")]
+    [Precision(6, 2)]
+    public decimal? HeightCm { get; set; }
+
     [Range(typeof(decimal), "1", "100")]
     [Precision(5, 2)]
     public decimal? BodyFatPercentage { get; set; }

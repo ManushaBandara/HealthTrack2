@@ -8,6 +8,11 @@
             .Take(2)
             .Select(part => part[0]))
         .ToUpperInvariant();
+
+    var latestProgress = ViewBag.LatestProgress as HealthTrack.Models.ClientProgressEntry;
+    var progressEntries = ViewBag.ProgressEntries as List<HealthTrack.Models.ClientProgressEntry>;
+    var workoutPlans = ViewBag.WorkoutPlans as List<HealthTrack.Models.ClientWorkoutPlan>;
+    var bmi = ViewBag.BMI as decimal?;
 }
 
 <div class="min-h-screen space-y-7 bg-zinc-950 p-4 text-zinc-100 sm:p-6 lg:p-8">
@@ -44,8 +49,8 @@
         </div>
     </section>
 
-    <section>
-        <h2 class="mb-4 text-lg font-bold">Fitness profile</h2>
+    @* <section>
+        <h2 class="mb-4 text-lg font-bold">Basic Information</h2>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
@@ -78,23 +83,201 @@
                 </p>
             </div>
         </div>
-    </section>
+    </section> *@
 
-    <section class="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-        <div class="flex items-start gap-4">
-            <div class="rounded-xl bg-blue-500/10 p-3 text-blue-400">
-                <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+    @if (latestProgress != null)
+    {
+        <section>
+            <h2 class="mb-4 text-lg font-bold">Latest Progress & Health Metrics</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                    <div class="flex items-center gap-3 text-zinc-400">
+                        <i data-lucide="scale" class="h-5 w-5 text-red-400"></i>
+                        <span class="text-sm">Latest weight</span>
+                    </div>
+                    <p class="mt-5 text-2xl font-bold">
+                        @latestProgress.WeightKg.ToString("0.##")
+                        <span class="text-base font-normal text-zinc-500">kg</span>
+                    </p>
+                    <p class="mt-2 text-xs text-zinc-500">@latestProgress.RecordedAt.ToString("dd MMM yyyy")</p>
+                </div>
+
+                <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                    <div class="flex items-center gap-3 text-zinc-400">
+                        <i data-lucide="activity" class="h-5 w-5 text-red-400"></i>
+                        <span class="text-sm">Height (record)</span>
+                    </div>
+                    <p class="mt-5 text-2xl font-bold">
+                        @(latestProgress.HeightCm.HasValue ? $"{latestProgress.HeightCm.Value:0.##} cm" : (Model.HeightCm.HasValue ? $"{Model.HeightCm.Value:0.##} cm" : "—"))
+                    </p>
+                </div>
+
+                @if (bmi.HasValue)
+                {
+                    <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                        <div class="flex items-center gap-3 text-zinc-400">
+                            <i data-lucide="heart" class="h-5 w-5 text-red-400"></i>
+                            <span class="text-sm">BMI</span>
+                        </div>
+                        <p class="mt-5 text-2xl font-bold">
+                            @bmi.Value.ToString("0.##")
+                            <span class="text-base font-normal text-zinc-500">kg/m²</span>
+                        </p>
+                        <p class="mt-2 text-xs text-zinc-500">
+                            @{
+                                string bmiCategory = bmi.Value < 18.5m ? "Underweight" :
+                                                     bmi.Value < 25m ? "Normal" :
+                                                     bmi.Value < 30m ? "Overweight" : "Obese";
+                            }
+                            @bmiCategory
+                        </p>
+                    </div>
+                }
+
+                @if (latestProgress.BodyFatPercentage.HasValue)
+                {
+                    <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                        <div class="flex items-center gap-3 text-zinc-400">
+                            <i data-lucide="percent" class="h-5 w-5 text-red-400"></i>
+                            <span class="text-sm">Body fat</span>
+                        </div>
+                        <p class="mt-5 text-2xl font-bold">
+                            @latestProgress.BodyFatPercentage.Value.ToString("0.##")%
+                        </p>
+                    </div>
+                }
             </div>
-            <div>
-                <h2 class="font-bold">Training overview</h2>
-                <p class="mt-2 text-sm leading-6 text-zinc-400">
-                    This page currently displays the client's account and available fitness profile
-                    information. Workout plans, nutrition plans, progress measurements, and training
-                    history can be connected as those modules are implemented.
-                </p>
+        </section>
+
+        <section>
+            <h2 class="mb-4 text-lg font-bold">Latest Measurements</h2>
+
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    @if (latestProgress.WaistCm.HasValue)
+                    {
+                        <div>
+                            <p class="text-sm text-zinc-400">Waist</p>
+                            <p class="mt-2 text-xl font-semibold">@latestProgress.WaistCm.Value.ToString("0.##") cm</p>
+                        </div>
+                    }
+                    @if (latestProgress.ChestCm.HasValue)
+                    {
+                        <div>
+                            <p class="text-sm text-zinc-400">Chest</p>
+                            <p class="mt-2 text-xl font-semibold">@latestProgress.ChestCm.Value.ToString("0.##") cm</p>
+                        </div>
+                    }
+                    @if (latestProgress.HipsCm.HasValue)
+                    {
+                        <div>
+                            <p class="text-sm text-zinc-400">Hips</p>
+                            <p class="mt-2 text-xl font-semibold">@latestProgress.HipsCm.Value.ToString("0.##") cm</p>
+                        </div>
+                    }
+                    @if (latestProgress.ArmCm.HasValue)
+                    {
+                        <div>
+                            <p class="text-sm text-zinc-400">Arm</p>
+                            <p class="mt-2 text-xl font-semibold">@latestProgress.ArmCm.Value.ToString("0.##") cm</p>
+                        </div>
+                    }
+                    @if (latestProgress.ThighCm.HasValue)
+                    {
+                        <div>
+                            <p class="text-sm text-zinc-400">Thigh</p>
+                            <p class="mt-2 text-xl font-semibold">@latestProgress.ThighCm.Value.ToString("0.##") cm</p>
+                        </div>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(latestProgress.Notes))
+                {
+                    <div class="mt-4 border-t border-zinc-800 pt-4">
+                        <p class="text-sm text-zinc-400">Notes</p>
+                        <p class="mt-2 whitespace-pre-line text-sm text-zinc-300">@latestProgress.Notes</p>
+                    </div>
+                }
             </div>
-        </div>
-    </section>
+        </section>
+    }
+
+    @if (progressEntries?.Count > 1)
+    {
+        <section>
+            <h2 class="mb-4 text-lg font-bold">Progress History</h2>
+
+            <div class="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900">
+                <table class="w-full text-sm">
+                    <thead class="border-b border-zinc-800 bg-zinc-800/50">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-semibold">Date</th>
+                            <th class="px-4 py-3 text-left font-semibold">Weight (kg)</th>
+                            <th class="px-4 py-3 text-left font-semibold">Height (cm)</th>
+                            <th class="px-4 py-3 text-left font-semibold">Body Fat (%)</th>
+                            <th class="px-4 py-3 text-left font-semibold">Waist (cm)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800">
+                        @foreach (var entry in progressEntries.Take(5))
+                        {
+                            <tr class="hover:bg-zinc-800/50">
+                                <td class="px-4 py-3">@entry.RecordedAt.ToString("dd MMM yyyy")</td>
+                                <td class="px-4 py-3">@entry.WeightKg.ToString("0.##")</td>
+                                <td class="px-4 py-3">@(entry.HeightCm.HasValue ? entry.HeightCm.Value.ToString("0.##") : "—")</td>
+                                <td class="px-4 py-3">@(entry.BodyFatPercentage.HasValue ? entry.BodyFatPercentage.Value.ToString("0.##") : "—")</td>
+                                <td class="px-4 py-3">@(entry.WaistCm.HasValue ? entry.WaistCm.Value.ToString("0.##") : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    @if (workoutPlans?.Count > 0)
+    {
+        <section>
+            <h2 class="mb-4 text-lg font-bold">Assigned Workout Plans</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                @foreach (var plan in workoutPlans)
+                {
+                    <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                        <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="font-semibold text-white">@plan.WorkoutPlan?.Title</h3>
+                            <p class="mt-2 text-sm text-zinc-400">
+                                @(string.IsNullOrWhiteSpace(plan.WorkoutPlan?.Description) ? "No description available" : plan.WorkoutPlan.Description)
+                            </p>
+                                <p class="mt-3 text-xs text-zinc-500">
+                                    Assigned: @plan.AssignedAt.ToString("dd MMM yyyy")
+                                </p>
+                            </div>
+                            <i data-lucide="dumbbell" class="h-5 w-5 text-red-400"></i>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+            <div class="flex items-start gap-4">
+                <div class="rounded-xl bg-blue-500/10 p-3 text-blue-400">
+                    <i data-lucide="dumbbell" class="h-5 w-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold">No Workout Plans Assigned</h2>
+                    <p class="mt-2 text-sm leading-6 text-zinc-400">
+                        No workout plans have been assigned to this client yet. You can assign
+                        workout plans to help guide their fitness journey.
+                    </p>
+                </div>
+            </div>
+        </section>
+    }
 </div>
 
 @section Scripts {

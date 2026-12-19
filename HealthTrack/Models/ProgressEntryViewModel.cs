@@ -11,6 +11,9 @@ public class ProgressEntryViewModel
     [Range(typeof(decimal), "1", "500")]
     public decimal WeightKg { get; set; }
 
+    [Range(typeof(decimal), "50", "300")]
+    public decimal? HeightCm { get; set; }
+
     [Range(typeof(decimal), "1", "100")]
     public decimal? BodyFatPercentage { get; set; }
 

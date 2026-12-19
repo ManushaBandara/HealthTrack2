@@ -92,6 +92,7 @@ public class ProgressController : Controller
         {
             ClientProfileId = client.Id,
             WeightKg = model.WeightKg,
+            HeightCm = model.HeightCm,
             BodyFatPercentage = model.BodyFatPercentage,
             WaistCm = model.WaistCm,
             ChestCm = model.ChestCm,
@@ -132,6 +133,7 @@ public class ProgressController : Controller
         {
             Id = entry.Id,
             WeightKg = entry.WeightKg,
+            HeightCm = entry.HeightCm,
             BodyFatPercentage = entry.BodyFatPercentage,
             WaistCm = entry.WaistCm,
             ChestCm = entry.ChestCm,
@@ -175,6 +177,7 @@ public class ProgressController : Controller
             return View(model);
 
         entry.WeightKg = model.WeightKg;
+        entry.HeightCm = model.HeightCm;
         entry.BodyFatPercentage = model.BodyFatPercentage;
         entry.WaistCm = model.WaistCm;
         entry.ChestCm = model.ChestCm;

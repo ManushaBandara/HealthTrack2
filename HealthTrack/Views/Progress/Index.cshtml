@@ -200,6 +200,13 @@
                                 </div>
 
                                 <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                                    @if (entry.HeightCm.HasValue)
+                                    {
+                                        <div>
+                                            <p class="text-xs text-zinc-500">Height</p>
+                                            <p class="mt-1 text-sm text-zinc-200">@entry.HeightCm.Value.ToString("0.##") cm</p>
+                                        </div>
+                                    }
                                     @if (entry.BodyFatPercentage.HasValue)
                                     {
                                         <div>
